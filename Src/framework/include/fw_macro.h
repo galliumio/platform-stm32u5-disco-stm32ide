@@ -1,39 +1,5 @@
 /*******************************************************************************
- * Copyright (C) 2022 Gallium Studio LLC (Lawrence Lo). All rights reserved.
- *
- * This program is open source software: you can redistribute it and/or
- * modify it under the terms of the GNU General Public License as published
- * by the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- * 
- * Alternatively, this program may be distributed and modified under the
- * terms of Gallium Studio LLC commercial licenses, which expressly supersede
- * the GNU General Public License and are specifically designed for licensees
- * interested in retaining the proprietary status of their code.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <http://www.gnu.org/licenses/>.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
- * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
- * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
- * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
- * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
- * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
- * CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
- * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
- * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- * 
- * Contact information:
- * Website - https://www.galliumstudio.com
- * Source repository - https://github.com/galliumstudio
- * Email - admin@galliumstudio.com
+ * Copyright (c) 2026 Lawrence Lo. MIT License — see repository LICENSE.
  ******************************************************************************/
 
 #ifndef FW_MACRO_H
@@ -43,11 +9,17 @@
 #include <stdint.h>
 #include <string.h>
 
-#define FW_CRIT_ENTRY() \
-    QF_CRIT_STAT_TYPE crit_; \
-    QF_CRIT_ENTRY(crit_)
+#ifdef __cplusplus
+#include "fw_os_port.h"
 
-#define FW_CRIT_EXIT() QF_CRIT_EXIT(crit_)
+// Opens a nested critical section and saves interrupt posture.
+#define FW_CRIT_ENTRY() \
+    fw::os::CritStat crit_; \
+    fw::os::CritEntry(&crit_)
+
+// Closes the critical section opened by FW_CRIT_ENTRY.
+#define FW_CRIT_EXIT() fw::os::CritExit(crit_)
+#endif
 
 #define STRING_COPY(to_, from_, len_) \
     do { \
@@ -91,8 +63,8 @@
 
 #define BYTE_TO_SHORT(a1_, a0_)     (((((uint16_t)(a1_)) & 0xFF) << 8) | (((uint16_t)(a0_)) & 0xFF))
 #define BYTE_TO_LONG(a3_, a2_, a1_, a0_) \
-                                    (((((uint32_t)(a3_)) & 0xFF) << 24) | ((((uint32_t)(a2_)) & 0xFF) << 16) | \
-                                     ((((uint32_t)(a1_)) & 0xFF) << 8) | (((uint32_t)(a0_)) & 0xFF))
+  ((((((uint32_t)(a3_)) & 0xFF) << 24) | ((((uint32_t)(a2_)) & 0xFF) << 16)) | \
+   ((((uint32_t)(a1_)) & 0xFF) << 8) | (((uint32_t)(a0_)) & 0xFF))
 #define BYTE_0(a_)                  ((a_) & 0xFF)
 #define BYTE_1(a_)                  (((a_) >> 8) & 0xFF)
 #define BYTE_2(a_)                  (((a_) >> 16) & 0xFF)
@@ -100,8 +72,8 @@
 
 #define BIT_MASK_AT(b_)             (1UL << (b_))
 #define BIT_MASK_UP_TO(b_)          (BIT_MASK_AT(b_) | (BIT_MASK_AT(b_) - 1))
-#define BIT_MASK_OF_RANGE(b1_, b0_) ((BIT_MASK_UP_TO(b1_) & ~BIT_MASK_UP_TO(b0_)) | BIT_MASK_AT(b0_))
-// This macro only works with s_ > 0
+#define BIT_MASK_OF_RANGE(b1_, b0_) \
+  ((BIT_MASK_UP_TO(b1_) & ~BIT_MASK_UP_TO(b0_)) | BIT_MASK_AT(b0_))
 #define BIT_MASK_OF_SIZE(s_)        BIT_MASK_UP_TO((s_) - 1)
 
 #define BIT_SET(a_, m_, b_)         ((a_) | ((m_) << (b_)))
@@ -110,5 +82,4 @@
 #define BIT_READ(a_, m_, b_)        (((a_) >> (b_)) & (m_))
 #define BIT_WRITE(a_, m_, b_, v_)   (BIT_CLR((a_), (m_), (b_)) | BIT_DEF((v_), (m_), (b_)))
 
-#endif // FW_MACRO_H
-
+#endif  // FW_MACRO_H

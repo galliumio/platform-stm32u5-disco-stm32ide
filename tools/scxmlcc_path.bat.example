@@ -1,0 +1,6 @@
+@echo off
+REM Local scxmlcc path for STM32CubeIDE pre-build (tools\scxmlcc_all.bat).
+REM 1. Copy this file to tools\scxmlcc_path.bat (that file is gitignored).
+REM 2. Edit SCXMLCC below to your Gallium scxmlcc.exe.
+
+set "SCXMLCC=C:\path\to\scxmlcc\build\src\Release\scxmlcc.exe"

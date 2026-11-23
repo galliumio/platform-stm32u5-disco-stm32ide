@@ -1,0 +1,26 @@
+<scxml initial="root" name="simple_act" version="0.9" xmlns="http://www.w3.org/2005/07/scxml">
+    <!-- Default transition type is internal. Add 'type="external"' for external type. -->
+    <state id="root" initial="stopped">
+        <transition event="SimpleActStopReq" target="stopping"/>
+        <transition event="SimpleActStartReq"/>
+        <state id="stopped">
+            <transition event="SimpleActStartReq" target="starting"/>
+            <transition event="SimpleActStopReq"/>
+        </state>
+        <state id="starting">
+            <transition event="Done" target="started"/>
+            <transition event="Failed" target="stopping"/>
+            <transition event="TestTimer"/>
+        </state>
+        <state id="started"/>
+        <state id="stopping">
+            <transition event="Done" target="stopped"/>
+            <transition event="Failed" target="fault"/>
+            <transition event="TestTimer"/>
+            <transition event="SimpleActStopReq"/>
+        </state>
+        <state id="fault">
+            <transition event="SimpleActStopReq"/>
+        </state>
+    </state>
+</scxml>

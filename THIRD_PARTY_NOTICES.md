@@ -5,7 +5,7 @@
 - **Copyright:** Lawrence Lo
 - **License:** [MIT](LICENSE) at the repository root
 - **Scope:** Original source and documentation in this tree (for example `Src/app/` beyond ST examples, `Src/framework/`, linker and README changes, and project-specific configuration such as `Inc/tx_user.h`). The MIT license does **not** relicense vendored components listed below.
-- **ST Cube examples:** Files such as `Src/main.c` and `Src/app/ThreadX/app_tx_cmsisrtos.c` retain **STMicroelectronics** copyright and STM32Cube pack license terms unless replaced or substantially rewritten.
+- **ST Cube examples:** Files such as `Src/main.c` (HAL/Cube generated portions) retain **STMicroelectronics** copyright and STM32Cube pack license terms where they remain substantially ST-derived.
 
 ## Eclipse ThreadX
 

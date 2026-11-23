@@ -1,3 +1,8 @@
 Debug/
 Release/
+.vscode/
 .settings/stm32cubeide.project.prefs
+tools/scxmlcc_path.bat
+
+# Personal / local engineering notes
+docs/internal/

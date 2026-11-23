@@ -148,26 +148,32 @@ SECTIONS
   } >RAM
 
   /* Gallium */
-  /* Bounded libc heap: [_Heap_Begin, _Heap_Limit) — must not overlap ThreadX */
+  /* Bounded libc heap: [_Heap_Begin, _Heap_Limit) — must not overlap ThreadX.
+   * Use NOLOAD sections so the location counter (VMA) actually advances; bare
+   * ". = . + size" between sections does not reserve space (see .map). */
   . = ALIGN(8);
   PROVIDE ( end = . );
   PROVIDE ( _end = . );
   PROVIDE ( _Heap_Begin = . );
-  . = . + _LIBC_HEAP_SIZE;
+
+  .libc_heap_reserve (NOLOAD) :
+  {
+    . += _LIBC_HEAP_SIZE;
+  } >RAM
   PROVIDE ( _Heap_Limit = . );
 
-  ._threadx_heap :
+  ._threadx_heap (NOLOAD) :
   {
     . = ALIGN(8);
     PROVIDE ( __RAM_segment_used_end__ = . );
-    . = . + _THREADX_HEAP_SIZE;
+    . += _THREADX_HEAP_SIZE;
     . = ALIGN(8);
-  } >RAM AT> RAM
+  } >RAM
 
   /* MSP reserve at top of RAM (link-time overflow check; see _estack / _Min_Stack_Size) */
-  ._msp_stack_reserve :
+  ._msp_stack_reserve (NOLOAD) :
   {
-    . = . + _Min_Stack_Size;
+    . += _Min_Stack_Size;
     . = ALIGN(8);
   } >RAM
 

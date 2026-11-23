@@ -1,105 +1,141 @@
 /*******************************************************************************
- * Copyright (C) 2022 Gallium Studio LLC (Lawrence Lo). All rights reserved.
- *
- * This program is open source software: you can redistribute it and/or
- * modify it under the terms of the GNU General Public License as published
- * by the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- * 
- * Alternatively, this program may be distributed and modified under the
- * terms of Gallium Studio LLC commercial licenses, which expressly supersede
- * the GNU General Public License and are specifically designed for licensees
- * interested in retaining the proprietary status of their code.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <http://www.gnu.org/licenses/>.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
- * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
- * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
- * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
- * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
- * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
- * CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
- * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
- * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- * 
- * Contact information:
- * Website - https://www.galliumstudio.com
- * Source repository - https://github.com/galliumstudio
- * Email - admin@galliumstudio.com
+ * Copyright (c) 2026 Lawrence Lo. MIT License — see repository LICENSE.
  ******************************************************************************/
 
-#include "qpcpp.h"
 #include "fw_active.h"
-#include "fw_region.h"
-#include "fw_evt.h"
-#include "fw_timer.h"
+
 #include "fw.h"
 #include "fw_assert.h"
+#include "fw_def.h"
+#include "fw_evt.h"
+#include "fw_model.h"
+#include "fw_os_port.h"
+#include "fw_scxml_adapter.h"
 
-FW_DEFINE_THIS_FILE("fw_active.cpp")
+#include <cstdio>
 
-using namespace QP;
+namespace fw {
 
-namespace FW {
+Active::Active(char const* name, Hsmn hsmn, uint8_t fw_priority, Span<uint8_t> stack,
+               Span<os::QueueRingWord> queue_mem)
+    : name_(name),
+      hsmn_(hsmn),
+      fw_priority_(fw_priority),
+      stack_(stack),
+      queue_mem_(queue_mem) {}
 
-void Active::Start(uint8_t prio) {
-    Fw::Add(m_hsm.GetHsmn(), &m_hsm, this);
-    m_hsm.Init(this);
-    m_tlsNewLib = _REENT_INIT(m_tlsNewLib);
-    m_thread = &m_tlsNewLib;
-    QActive::start(prio, m_evtQueueStor, ARRAY_COUNT(m_evtQueueStor), NULL, 0);
+os::ActiveHandle Active::ActiveHandle() {
+  return &active_control_;
 }
 
-void Active::Add(Region *reg) {
-    FW_ASSERT(reg);
-    Hsmn regHsmn = reg->GetHsmn();
-    FW_ASSERT(regHsmn != HSM_UNDEF);
-    HsmnReg *existing = m_hsmnRegMap.GetByKey(regHsmn);
-    FW_ASSERT(existing == NULL);
-    m_hsmnRegMap.Save(HsmnReg(regHsmn, reg));
-    Fw::Add(regHsmn, &reg->GetHsm(), this);
+os::QueueHandle Active::QueueHandle() {
+  return &queue_control_;
 }
 
-void Active::dispatch(QEvt const * const e, std::uint_fast8_t const qs_id) {
-    (void)qs_id;
-    Hsmn hsmn;
-    // Discard event if it is associated with an undefined HSM.
-    // This happens when a timer event already posted is canceled.
-    if (!IS_EVT_HSMN_VALID(e->sig)) {
-        return;
+bool Active::Enqueue(Evt* evt) {
+  FW_ASSERT(active_started_ && evt != nullptr);
+  return os::QueueSend(QueueHandle(), evt, 0);
+}
+
+bool Active::EnqueueFront(Evt* evt) {
+  FW_ASSERT(active_started_ && evt != nullptr);
+  return os::QueueSendFront(QueueHandle(), evt, 0);
+}
+
+bool Active::Start() {
+  FW_ASSERT(!active_started_);
+
+  os::QueueHandle queue = QueueHandle();
+  os::QueueParams qp{name_, queue_mem_};
+  if (!os::QueueCreate(queue, qp)) {
+    std::printf("fw::Active(%s): QueueCreate failed\n", name_);
+    return false;
+  }
+
+  os::ActiveHandle active = ActiveHandle();
+  os::ActiveParams ap{};
+  ap.name_ = name_;
+  ap.stack_ = stack_;
+  ap.fw_priority_ = fw_priority_;
+  ap.entry_ = &Active::Entry;
+  ap.active_ = this;
+
+  if (!os::ActiveStart(active, ap, queue)) {
+    std::printf("fw::Active(%s): ActiveStart failed\n", name_);
+    return false;
+  }
+
+  active_started_ = true;
+  Fw::Add(hsmn_, this);
+
+  return true;
+}
+
+void Active::Entry(Active* self) {
+  FW_ASSERT(self != nullptr);
+  self->Run();
+}
+
+void Active::Run() {
+  FW_ASSERT(active_started_);
+  os::ActiveHandle active = ActiveHandle();
+  os::QueueHandle bound_queue = os::ActiveQueue(active);
+  FW_ASSERT(bound_queue != nullptr && bound_queue == QueueHandle());
+
+  OnStart();
+
+  for (uint8_t i = 0; i < hsm_slot_count_; ++i) {
+    HsmSlot& slot = hsm_slots_[i];
+    FW_ASSERT(slot.adapter() != nullptr && slot.model() != nullptr);
+    slot.adapter()->Init();
+    slot.model()->DispatchInternals(*slot.adapter());
+  }
+
+  for (;;) {
+    Evt* evt = nullptr;
+    FW_ASSERT(os::QueueReceive(bound_queue, &evt, os::kWaitForever));
+    FW_ASSERT(evt != nullptr);
+    Dispatch(evt);
+    Fw::Gc(evt);
+  }
+}
+
+void Active::Dispatch(Evt* evt) {
+  FW_ASSERT(evt != nullptr);
+  FW_ASSERT(fw::IsEvtHsmnValid(evt->type()));
+  HsmSlot* slot = nullptr;
+  for (uint8_t i = 0; i < hsm_slot_count_; ++i) {
+    if (hsm_slots_[i].hsmn() == evt->to()) {
+      slot = &hsm_slots_[i];
+      break;
     }
-    if (IS_TIMER_EVT(e->sig)) {
-        Timer const *timerEvt = static_cast<Timer const *>(e);
-        hsmn = timerEvt->GetHsmn();
-    } else {
-        Evt const *evt = static_cast<Evt const *>(e);
-        hsmn = evt->GetTo();
-    }
-    if (hsmn == m_hsm.GetHsmn()) {
-        // For active object, e must be from the active object's event queue (dynamic or static/timer).
-        // Garbage collection, if needed, is done by the caller.
-        QHsm::dispatch(e, 0);
-        // Handle all reminder events generated as a result of e.
-        m_hsm.DispatchReminder();
-    } else {
-        HsmnReg *hsmnReg = m_hsmnRegMap.GetByKey(hsmn);
-        if (hsmnReg && hsmnReg->GetValue()) {
-            hsmnReg->GetValue()->Dispatch(e);
-        }
-    }
+  }
+  if (slot == nullptr) {
+    return;
+  }
+  FW_ASSERT(slot->adapter() != nullptr && slot->model() != nullptr);
+  if (!slot->model()->AcceptTimerEvt(evt)) {
+    return;
+  }
+  slot->adapter()->DispatchMicroStep(evt);
+  slot->model()->DispatchInternals(*slot->adapter());
 }
 
-void Active::PostSync(Evt const *e) {
-    FW_ASSERT(e);
-    postLIFO(e);
+void Active::RegisterHsm(IScxmlAdapter* adapter, Model* model) {
+  FW_ASSERT(adapter != nullptr && model != nullptr);
+  FW_ASSERT(model->container() == this);
+  Hsmn const hsmn = model->hsmn();
+  FW_ASSERT(hsmn != kHsmnUndef);
+  FW_ASSERT(hsm_slot_count_ < kMaxHsmPerActive);
+  for (uint8_t i = 0; i < hsm_slot_count_; ++i) {
+    FW_ASSERT(hsm_slots_[i].hsmn() != hsmn);
+  }
+  hsm_slots_[hsm_slot_count_] = HsmSlot(hsmn, adapter, model);
+  ++hsm_slot_count_;
 }
 
-} // namespace FW
+void Active::OnStart() {
+  std::printf("** fw::Active (%s): thread running **\n", name_);
+}
+
+}  // namespace fw

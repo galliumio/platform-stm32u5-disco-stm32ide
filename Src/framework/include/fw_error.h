@@ -1,68 +1,36 @@
 /*******************************************************************************
- * Copyright (C) 2022 Gallium Studio LLC (Lawrence Lo). All rights reserved.
+ * Copyright (c) 2026 Lawrence Lo. MIT License — see repository LICENSE.
  *
- * This program is open source software: you can redistribute it and/or
- * modify it under the terms of the GNU General Public License as published
- * by the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- * 
- * Alternatively, this program may be distributed and modified under the
- * terms of Gallium Studio LLC commercial licenses, which expressly supersede
- * the GNU General Public License and are specifically designed for licensees
- * interested in retaining the proprietary status of their code.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <http://www.gnu.org/licenses/>.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
- * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
- * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
- * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
- * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
- * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
- * CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
- * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
- * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- * 
- * Contact information:
- * Website - https://www.galliumstudio.com
- * Source repository - https://github.com/galliumstudio
- * Email - admin@galliumstudio.com
+ * Common status codes for confirmation and response events.
  ******************************************************************************/
 
 #ifndef FW_ERROR_H
 #define FW_ERROR_H
 
-namespace FW {
+#include <cstdint>
 
-// Common error code for all HSM's.
-enum Error {
-    ERROR_SUCCESS,      // No error, success.
-    ERROR_UNSPEC,       // Unspecified error.
-    ERROR_MSG,          // An error originated from an error message (ErrorMsg).
-    ERROR_ABORTED,      // Aborted before completion.
-    ERROR_TIMEOUT,      // Timeout.
-    ERROR_HAL,          // HAL driver error.
-    ERROR_HARDWARE,     // Hardware error.
-    ERROR_HSMN,         // Invalid HSMN.
-    ERROR_STATE,        // Invalid state.
-    ERROR_UNAVAIL,      // Resource unavailable, busy.
-    ERROR_PARAM,        // Invalid parameter, out of range.
-    ERROR_NETWORK,      // Network related errors.
-    ERROR_AUTH          // Authentication error.
+namespace fw {
+
+// Standard result codes carried on ErrorEvt.
+enum Error : uint8_t {
+  kErrorSuccess = 0,
+  kErrorUnspec,
+  kErrorMsg,
+  kErrorAborted,
+  kErrorTimeout,
+  kErrorHal,
+  kErrorHardware,
+  kErrorHsmn,
+  kErrorState,
+  kErrorUnavail,
+  kErrorParam,
+  kErrorNetwork,
+  kErrorAuth,
 };
 
-// HSM specific reason code to explain why an error code has occurred.
-// When unused it is default to 0.
-typedef uint16_t Reason;
+// Optional detail word for failures on ErrorEvt.
+using Reason = uint16_t;
 
-} // namespace FW
+}  // namespace fw
 
-
-#endif // FW_ERROR_H
+#endif  // FW_ERROR_H

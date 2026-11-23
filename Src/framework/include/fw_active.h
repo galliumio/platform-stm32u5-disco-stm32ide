@@ -1,134 +1,122 @@
 /*******************************************************************************
- * Copyright (C) 2022 Gallium Studio LLC (Lawrence Lo). All rights reserved.
- *
- * This program is open source software: you can redistribute it and/or
- * modify it under the terms of the GNU General Public License as published
- * by the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- * 
- * Alternatively, this program may be distributed and modified under the
- * terms of Gallium Studio LLC commercial licenses, which expressly supersede
- * the GNU General Public License and are specifically designed for licensees
- * interested in retaining the proprietary status of their code.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program. If not, see <http://www.gnu.org/licenses/>.
- *
- * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
- * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
- * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
- * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE
- * FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
- * DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
- * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER
- * CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY,
- * OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
- * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
- * 
- * Contact information:
- * Website - https://www.galliumstudio.com
- * Source repository - https://github.com/galliumstudio
- * Email - admin@galliumstudio.com
+ * Copyright (c) 2026 Lawrence Lo. MIT License — see repository LICENSE.
  ******************************************************************************/
 
 #ifndef FW_ACTIVE_H
 #define FW_ACTIVE_H
 
-#include <stdint.h>
-#include "qpcpp.h"
-#include "fw_hsm.h"
-#include "fw_maptype.h"
-#include "fw_evt.h"
+#include "fw_def.h"
+#include "fw_os_port.h"
 
-namespace FW {
+#include <cstddef>
+#include <cstdint>
 
-class Active : public QP::QActive {
-public:
-    Active(QP::QStateHandler const initial, Hsmn hsmn, char const *name) :
-        QP::QActive(initial),
-        m_hsm(hsmn, name, this),
-        m_hsmnRegMap(m_hsmnRegStor, ARRAY_COUNT(m_hsmnRegStor), HsmnReg(HSM_UNDEF, NULL)){
-    }
-    void Start(uint8_t prio);
-    void Add(Region *reg);
-    Hsm &GetHsm() { return m_hsm; }
-    virtual void dispatch(QP::QEvt const * const e, std::uint_fast8_t const qs_id);
+namespace fw {
 
-    // Redirection to m_hsm.
-    Hsmn GetHsmn() const { return m_hsm.GetHsmn(); }
-    char const *GetName() const { return m_hsm.GetName(); }
-    char const *GetState() const { return m_hsm.GetState(); }
-    void SetState(char const *s) { m_hsm.SetState(s); }
-    Sequence GenSeq() { return m_hsm.GenSeq(); }
-    bool Defer(QP::QEvt const *e) { return m_hsm.Defer(e); }
-    void Recall() { m_hsm.Recall(); }
+class Evt;
+class IScxmlAdapter;
+class Model;
 
-    void Send(Evt *e) { m_hsm.Send(e); }
-    void Send(Evt *e,  Hsmn to) { m_hsm.Send(e, to); }
-    void Send(Evt *e, Hsmn to, Sequence seq) { m_hsm.Send(e, to ,seq); }
-    void SendNotInQ(Evt *e) { m_hsm.SendNotInQ(e); }
-    void SendNotInQ(Evt *e,  Hsmn to) { m_hsm.SendNotInQ(e, to); }
-    void SendNotInQ(Evt *e, Hsmn to, Sequence seq) { m_hsm.SendNotInQ(e, to ,seq); }
+// One slot per statechart instance on this Active thread.
+class HsmSlot {
+ public:
+  HsmSlot() = default;
 
-    void SendReq(Evt *e, Hsmn to, bool reset, EvtSeqRec &seqRec) { m_hsm.SendReq(e, to, reset, seqRec); }
-    void SendInd(Evt *e, Hsmn to, bool reset, EvtSeqRec &seqRec) { m_hsm.SendInd(e, to, reset, seqRec); }
-    // Using built-in event sequence record.
-    void SendReq(Evt *e, Hsmn to, bool reset) { m_hsm.SendReq(e, to, reset); }
-    void SendInd(Evt *e, Hsmn to, bool reset) { m_hsm.SendInd(e, to, reset); }
-    bool CheckCfm(ErrorEvt const &e, bool &allReceived, EvtSeqRec &seqRec) { return m_hsm.CheckCfm(e, allReceived, seqRec); }
-    bool CheckRsp(ErrorEvt const &e, bool &allReceived, EvtSeqRec &seqRec) { return m_hsm.CheckRsp(e, allReceived, seqRec); }
-    bool CheckCfm(ErrorEvt const &e, bool &allReceived) { return m_hsm.CheckCfm(e, allReceived); }
-    bool CheckRsp(ErrorEvt const &e, bool &allReceived) { return m_hsm.CheckRsp(e, allReceived); }
+  HsmSlot(Hsmn hsmn, IScxmlAdapter* adapter, Model* model)
+      : hsmn_(hsmn), adapter_(adapter), model_(model) {}
 
-    void SendCfm(Evt *e, Evt const &req) { m_hsm.SendCfm(e, req); }
-    void SendCfm(Evt *e, Evt &savedReq) { m_hsm.SendCfm(e, savedReq); }
-    void SendRsp(Evt *e, Evt const &ind) { m_hsm.SendCfm(e, ind); }
-    void SendRsp(Evt *e, Evt &savedInd) { m_hsm.SendRsp(e, savedInd); }
+  Hsmn hsmn() const { return hsmn_; }
+  IScxmlAdapter* adapter() const { return adapter_; }
+  Model* model() const { return model_; }
 
-    void SendReqMsg(MsgEvt *e, Hsmn to, char const *msgTo, bool reset, MsgSeqRec &seqRec) {
-        m_hsm.SendReqMsg(e, to, msgTo, reset, seqRec);
-    }
-    void SendIndMsg(MsgEvt *e, Hsmn to, char const *msgTo, bool reset, MsgSeqRec &seqRec) {
-        m_hsm.SendIndMsg(e, to, msgTo, reset, seqRec);
-    }
-    void SendCfmMsg(MsgEvt *e, MsgEvt const &req) { m_hsm.SendCfmMsg(e, req); }
-    void SendCfmMsg(MsgEvt *e, MsgEvt &savedReq) { m_hsm.SendCfmMsg(e, savedReq); }
-    void SendRspMsg(MsgEvt *e, MsgEvt const &req) { m_hsm.SendRspMsg(e, req); }
-    void SendRspMsg(MsgEvt *e, MsgEvt &savedReq) { m_hsm.SendRspMsg(e, savedReq); }
-    bool CheckCfmMsg(ErrorMsgEvt const &e, bool &allReceived, MsgSeqRec &seqRec) {
-        return m_hsm.CheckCfmMsg(e, allReceived, seqRec);
-    }
-    bool CheckRspMsg(ErrorMsgEvt const &e, bool &allReceived, MsgSeqRec &seqRec) {
-        return m_hsm.CheckRspMsg(e, allReceived, seqRec);
-    }
-
-protected:
-    // Obsolete. Use PostFront() instead to post to the front of main event queue of the active object.
-    // This is used for immediate event communications among HSMs within the same active object.
-    void PostSync(Evt const *e);
-    void PostFront(Evt const *e) { PostSync(e); }
-    // Obsolete. Use Raise() instead to post to the reminder/internal event queue of an HSM.
-    // This is used for immediate event communications within an HSM.
-    void PostReminder(Evt const *e) { m_hsm.PostReminder(e); }
-    void Raise(Evt *e) { m_hsm.Raise(e); }
-
-    enum {
-        MAX_REGION_COUNT = 8,
-        EVT_QUEUE_COUNT = 64 //16
-    };
-    Hsm m_hsm;
-    HsmnReg m_hsmnRegStor[MAX_REGION_COUNT];
-    HsmnRegMap m_hsmnRegMap;
-    QP::QEvt const *m_evtQueueStor[EVT_QUEUE_COUNT];
-    struct _reent m_tlsNewLib;      // Thread-local-storage for NewLib.
+ private:
+  // Dispatches when evt->to() matches hsmn_.
+  Hsmn hsmn_{kHsmnUndef};
+  // Adapter to scxml machine to run its Init and DispatchMicroStep.
+  IScxmlAdapter* adapter_{nullptr};
+  // Statechart Model whose container() is this Active.
+  Model* model_{nullptr};
 };
 
-} // namespace FW
+// Resident active (thread, queue, local HSM demux).
+class Active {
+ public:
+  static constexpr uint16_t kDefaultQueueDepth = 64;
+  static constexpr uint32_t kDefaultStackBytes = 4096;
+  // Max statechart slots on this thread (main plus region).
+  static constexpr uint8_t kMaxHsmPerActive = 8;
 
+  Active(Active const&) = delete;
+  Active& operator=(Active const&) = delete;
 
-#endif // FW_ACTIVE_H
+  Hsmn hsmn() const { return hsmn_; }
+
+  /**
+   * @brief Enqueues at the tail of this active's queue.
+   * @param evt Posted event.
+   * @return False when full (non-blocking).
+   */
+  bool Enqueue(Evt* evt);
+
+  /**
+   * @brief Enqueues at the head for deferred recall.
+   * @param evt Inserted before older queue entries.
+   * @return False when full.
+   */
+  bool EnqueueFront(Evt* evt);
+
+ protected:
+  Active(char const* name, Hsmn hsmn, uint8_t fw_priority, Span<uint8_t> stack,
+         Span<os::QueueRingWord> queue_mem);
+
+  /**
+   * @brief Creates the port queue, starts the thread, and registers Fw::Add.
+   * @return False when create or start fails.
+   */
+  bool Start();
+
+  // Runs the thread loop (receives, dispatches, GC).
+  void Run();
+
+  // Runs on the Active thread after OS start. Default logs only.
+  virtual void OnStart();
+
+  /**
+   * @brief Dispatches evt to the statechart slot matching evt->to().
+   * @param evt Incoming event for dispatch.
+   */
+  virtual void Dispatch(Evt* evt);
+
+  /**
+   * @brief Registers one statechart slot for demux on this Active thread.
+   * @param adapter scxmlcc bridge for the statechart being registered.
+   * @param model Model of the statechart being registered.
+   * @note Called before Start(), once per statechart (main or region).
+   */
+  void RegisterHsm(IScxmlAdapter* adapter, Model* model);
+
+  char const* name_;
+
+ private:
+  static void Entry(Active* self);
+
+  // HSMN for this Active thread (evt->to() for Fw::Post).
+  Hsmn hsmn_;
+  uint8_t fw_priority_;
+  Span<uint8_t> stack_;
+  Span<os::QueueRingWord> queue_mem_;
+  alignas(8) os::ActiveControl active_control_{};
+  alignas(8) os::QueueControl queue_control_{};
+  bool active_started_{false};
+
+  // Statecharts on this thread (keyed by model->hsmn()).
+  HsmSlot hsm_slots_[kMaxHsmPerActive]{};
+  uint8_t hsm_slot_count_{0};
+
+  os::ActiveHandle ActiveHandle();
+  os::QueueHandle QueueHandle();
+};
+
+}  // namespace fw
+
+#endif  // FW_ACTIVE_H
