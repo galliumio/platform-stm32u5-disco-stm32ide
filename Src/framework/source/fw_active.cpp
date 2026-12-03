@@ -22,37 +22,36 @@ Active::Active(char const* name, Hsmn hsmn, uint8_t fw_priority, Span<uint8_t> s
       hsmn_(hsmn),
       fw_priority_(fw_priority),
       stack_(stack),
-      queue_mem_(queue_mem) {}
+      queue_mem_(queue_mem),
+      hsmn_reg_map_(hsmn_reg_stor_, kMaxHsmPerActive, HsmnReg(kHsmnUndef, nullptr)) {}
 
-os::ActiveHandle Active::ActiveHandle() {
-  return &active_control_;
+os::ActiveControl& Active::active_control() {
+  return active_control_;
 }
 
-os::QueueHandle Active::QueueHandle() {
-  return &queue_control_;
+os::QueueControl& Active::queue_control() {
+  return queue_control_;
 }
 
 bool Active::Enqueue(Evt* evt) {
   FW_ASSERT(active_started_ && evt != nullptr);
-  return os::QueueSend(QueueHandle(), evt, 0);
+  return os::QueueSend(&queue_control(), evt, 0);
 }
 
 bool Active::EnqueueFront(Evt* evt) {
   FW_ASSERT(active_started_ && evt != nullptr);
-  return os::QueueSendFront(QueueHandle(), evt, 0);
+  return os::QueueSendFront(&queue_control(), evt, 0);
 }
 
 bool Active::Start() {
   FW_ASSERT(!active_started_);
 
-  os::QueueHandle queue = QueueHandle();
   os::QueueParams qp{name_, queue_mem_};
-  if (!os::QueueCreate(queue, qp)) {
+  if (!os::QueueCreate(&queue_control(), qp)) {
     std::printf("fw::Active(%s): QueueCreate failed\n", name_);
     return false;
   }
 
-  os::ActiveHandle active = ActiveHandle();
   os::ActiveParams ap{};
   ap.name_ = name_;
   ap.stack_ = stack_;
@@ -60,7 +59,7 @@ bool Active::Start() {
   ap.entry_ = &Active::Entry;
   ap.active_ = this;
 
-  if (!os::ActiveStart(active, ap, queue)) {
+  if (!os::ActiveStart(&active_control(), ap, &queue_control())) {
     std::printf("fw::Active(%s): ActiveStart failed\n", name_);
     return false;
   }
@@ -78,18 +77,15 @@ void Active::Entry(Active* self) {
 
 void Active::Run() {
   FW_ASSERT(active_started_);
-  os::ActiveHandle active = ActiveHandle();
-  os::QueueHandle bound_queue = os::ActiveQueue(active);
-  FW_ASSERT(bound_queue != nullptr && bound_queue == QueueHandle());
+  os::QueueHandle const bound_queue = os::ActiveQueue(&active_control());
+  FW_ASSERT(bound_queue != nullptr && bound_queue == &queue_control());
 
   OnStart();
 
-  for (uint8_t i = 0; i < hsm_slot_count_; ++i) {
-    HsmSlot& slot = hsm_slots_[i];
-    FW_ASSERT(slot.adapter() != nullptr && slot.model() != nullptr);
-    slot.adapter()->Init();
-    slot.model()->DispatchInternals(*slot.adapter());
-  }
+  // Child regions are not on this active until the main chart runs.
+  FW_ASSERT(m_main_reg_.adapter() != nullptr);
+  FW_ASSERT(!m_main_reg_.initialized());
+  m_main_reg_.InitHsm();
 
   for (;;) {
     Evt* evt = nullptr;
@@ -103,35 +99,44 @@ void Active::Run() {
 void Active::Dispatch(Evt* evt) {
   FW_ASSERT(evt != nullptr);
   FW_ASSERT(fw::IsEvtHsmnValid(evt->type()));
-  HsmSlot* slot = nullptr;
-  for (uint8_t i = 0; i < hsm_slot_count_; ++i) {
-    if (hsm_slots_[i].hsmn() == evt->to()) {
-      slot = &hsm_slots_[i];
-      break;
-    }
-  }
-  if (slot == nullptr) {
+  HsmnReg* const entry = hsmn_reg_map_.GetByKey(evt->to());
+  if (entry == nullptr) {
     return;
   }
-  FW_ASSERT(slot->adapter() != nullptr && slot->model() != nullptr);
-  if (!slot->model()->AcceptTimerEvt(evt)) {
-    return;
-  }
-  slot->adapter()->DispatchMicroStep(evt);
-  slot->model()->DispatchInternals(*slot->adapter());
+  FW_ASSERT(entry->value() != nullptr);
+  entry->value()->Dispatch(evt);
 }
 
 void Active::RegisterHsm(IScxmlAdapter* adapter, Model* model) {
   FW_ASSERT(adapter != nullptr && model != nullptr);
   FW_ASSERT(model->container() == this);
+  FW_ASSERT(!active_started_);
   Hsmn const hsmn = model->hsmn();
   FW_ASSERT(hsmn != kHsmnUndef);
-  FW_ASSERT(hsm_slot_count_ < kMaxHsmPerActive);
-  for (uint8_t i = 0; i < hsm_slot_count_; ++i) {
-    FW_ASSERT(hsm_slots_[i].hsmn() != hsmn);
-  }
-  hsm_slots_[hsm_slot_count_] = HsmSlot(hsmn, adapter, model);
-  ++hsm_slot_count_;
+  FW_ASSERT(hsmn == hsmn_);
+  m_main_reg_.Attach(adapter, model);
+  SaveRegion(hsmn, &m_main_reg_);
+}
+
+void Active::Add(Region* reg) {
+  FW_ASSERT(reg != nullptr);
+  FW_ASSERT(active_started_);
+  FW_ASSERT(reg != &m_main_reg_);
+  Model* const model = reg->model();
+  IScxmlAdapter* const adapter = reg->adapter();
+  FW_ASSERT(model != nullptr && adapter != nullptr);
+  FW_ASSERT(model->container() == this);
+  Hsmn const hsmn = model->hsmn();
+  FW_ASSERT(hsmn != kHsmnUndef);
+  SaveRegion(hsmn, reg);
+  Fw::Add(hsmn, this);
+  reg->InitHsm();
+}
+
+void Active::SaveRegion(Hsmn hsmn, Region* reg) {
+  FW_ASSERT(reg != nullptr);
+  FW_ASSERT(hsmn_reg_map_.GetByKey(hsmn) == nullptr);
+  hsmn_reg_map_.Save(HsmnReg(hsmn, reg));
 }
 
 void Active::OnStart() {
