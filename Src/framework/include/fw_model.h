@@ -44,6 +44,13 @@ class Model {
   void set_curr_evt(Evt* evt) { curr_evt_ = evt; }
 
   /**
+   * @brief Incoming dispatch event (non-null).
+   * @note Call only from transition_actions::run. Not for enter/exit.
+   *       FW_ASSERT if curr_evt_ is null (e.g. Init() initial transitions).
+   */
+  Evt const& e() const;
+
+  /**
    * @brief Defers curr_evt_ until Recall().
    * @note Asserts when curr_evt_ is a timer or internal event.
    */

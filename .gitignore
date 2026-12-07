@@ -6,3 +6,6 @@ tools/scxmlcc_path.bat
 
 # Personal / local engineering notes
 docs/internal/
+Src/app/SimpleAct/docs/internal/
+Src/app/CompositeAct/docs/internal/
+Src/app/CompositeAct/CompositeReg/docs/internal/

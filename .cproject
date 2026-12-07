@@ -48,6 +48,8 @@
 									<listOptionValue builtIn="false" value="../Inc"/>
 									<listOptionValue builtIn="false" value="../Src/app/Demo"/>
 									<listOptionValue builtIn="false" value="../Src/app/SimpleAct"/>
+									<listOptionValue builtIn="false" value="../Src/app/CompositeAct"/>
+									<listOptionValue builtIn="false" value="../Src/app/CompositeAct/CompositeReg"/>
 									<listOptionValue builtIn="false" value="../Src/framework/include"/>
 									<listOptionValue builtIn="false" value="../Src/framework/threadx"/>
 									<listOptionValue builtIn="false" value="../Src/system/include/cmsis/rtos2"/>
@@ -75,6 +77,8 @@
 									<listOptionValue builtIn="false" value="../Inc"/>
 									<listOptionValue builtIn="false" value="../Src/app/Demo"/>
 									<listOptionValue builtIn="false" value="../Src/app/SimpleAct"/>
+									<listOptionValue builtIn="false" value="../Src/app/CompositeAct"/>
+									<listOptionValue builtIn="false" value="../Src/app/CompositeAct/CompositeReg"/>
 									<listOptionValue builtIn="false" value="../Src/framework/include"/>
 									<listOptionValue builtIn="false" value="../Src/framework/threadx"/>
 									<listOptionValue builtIn="false" value="../Src/system/include/cmsis/rtos2"/>
@@ -164,6 +168,8 @@
 									<listOptionValue builtIn="false" value="../Inc"/>
 									<listOptionValue builtIn="false" value="../Src/app/Demo"/>
 									<listOptionValue builtIn="false" value="../Src/app/SimpleAct"/>
+									<listOptionValue builtIn="false" value="../Src/app/CompositeAct"/>
+									<listOptionValue builtIn="false" value="../Src/app/CompositeAct/CompositeReg"/>
 									<listOptionValue builtIn="false" value="../Src/framework/include"/>
 									<listOptionValue builtIn="false" value="../Src/framework/threadx"/>
 									<listOptionValue builtIn="false" value="../Src/system/include/cmsis/rtos2"/>
@@ -190,6 +196,8 @@
 									<listOptionValue builtIn="false" value="../Inc"/>
 									<listOptionValue builtIn="false" value="../Src/app/Demo"/>
 									<listOptionValue builtIn="false" value="../Src/app/SimpleAct"/>
+									<listOptionValue builtIn="false" value="../Src/app/CompositeAct"/>
+									<listOptionValue builtIn="false" value="../Src/app/CompositeAct/CompositeReg"/>
 									<listOptionValue builtIn="false" value="../Src/framework/include"/>
 									<listOptionValue builtIn="false" value="../Src/framework/threadx"/>
 									<listOptionValue builtIn="false" value="../Src/system/include/cmsis/rtos2"/>

@@ -16,7 +16,9 @@ namespace app {
 // For HSM with multiple instances, this is the HSMN of the first instance.
 #define APP_HSM \
   ADD_HSM(kDemo, 2) \
-  ADD_HSM(kSimpleAct, 1)
+  ADD_HSM(kSimpleAct, 1) \
+  ADD_HSM(kCompositeAct, 1) \
+  ADD_HSM(kCompositeReg, 4)
 
 #define ALIAS_HSM \
   ADD_ALIAS(kDemo1, kDemo) \
@@ -46,8 +48,10 @@ enum : uint8_t {
   kPrioDemo1 = 38U,
   kPrioDemo2 = 39U,
   kPrioSimpleAct = 40U,
+  // CompositeAct runs its main statechart and all four CompositeReg regions.
+  kPrioCompositeAct = 41U,
   // Priority for the test_thread harness worker.
-  kPrioTestThread = 41U,
+  kPrioTestThread = 42U,
 };
 
 }  // namespace app

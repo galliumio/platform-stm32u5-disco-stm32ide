@@ -72,6 +72,11 @@ bool Model::AcceptTimerEvt(Evt* evt) const {
   return false;
 }
 
+Evt const& Model::e() const {
+  FW_ASSERT(curr_evt_ != nullptr);
+  return *curr_evt_;
+}
+
 void Model::Defer() {
   FW_ASSERT(curr_evt_ != nullptr);
   FW_ASSERT(!processing_internal_);

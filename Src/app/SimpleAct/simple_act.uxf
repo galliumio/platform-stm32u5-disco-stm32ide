@@ -28,8 +28,8 @@ fontfamily=SansSerif //possible: SansSerif,Serif,Monospaced
   <element>
     <id>UMLState</id>
     <coordinates>
-      <x>132</x>
-      <y>0</y>
+      <x>99</x>
+      <y>33</y>
       <w>1518</w>
       <h>946</h>
     </coordinates>
@@ -44,8 +44,8 @@ valign=top
   <element>
     <id>UMLState</id>
     <coordinates>
-      <x>605</x>
-      <y>121</y>
+      <x>572</x>
+      <y>154</y>
       <w>363</w>
       <h>121</h>
     </coordinates>
@@ -61,8 +61,8 @@ valign=top
   <element>
     <id>UMLState</id>
     <coordinates>
-      <x>319</x>
-      <y>704</y>
+      <x>286</x>
+      <y>737</y>
       <w>924</w>
       <h>209</h>
     </coordinates>
@@ -78,8 +78,8 @@ valign=top
   <element>
     <id>UMLState</id>
     <coordinates>
-      <x>1012</x>
-      <y>363</y>
+      <x>979</x>
+      <y>396</y>
       <w>440</w>
       <h>242</h>
     </coordinates>
@@ -98,8 +98,8 @@ valign=top
   <element>
     <id>UMLState</id>
     <coordinates>
-      <x>198</x>
-      <y>363</y>
+      <x>165</x>
+      <y>396</y>
       <w>418</w>
       <h>242</h>
     </coordinates>
@@ -117,8 +117,8 @@ valign=top
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>374</x>
-      <y>176</y>
+      <x>341</x>
+      <y>209</y>
       <w>253</w>
       <h>209</h>
     </coordinates>
@@ -128,8 +128,8 @@ valign=top
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>605</x>
-      <y>473</y>
+      <x>572</x>
+      <y>506</y>
       <w>429</w>
       <h>33</h>
     </coordinates>
@@ -139,8 +139,8 @@ valign=top
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>374</x>
-      <y>594</y>
+      <x>341</x>
+      <y>627</y>
       <w>33</w>
       <h>132</h>
     </coordinates>
@@ -150,8 +150,8 @@ valign=top
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>715</x>
-      <y>77</y>
+      <x>682</x>
+      <y>110</y>
       <w>99</w>
       <h>66</h>
     </coordinates>
@@ -161,8 +161,8 @@ valign=top
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>957</x>
-      <y>176</y>
+      <x>924</x>
+      <y>209</y>
       <w>242</w>
       <h>209</h>
     </coordinates>
@@ -172,8 +172,8 @@ valign=top
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>1298</x>
-      <y>594</y>
+      <x>1265</x>
+      <y>627</y>
       <w>374</w>
       <h>99</h>
     </coordinates>
@@ -183,8 +183,8 @@ valign=top
   <element>
     <id>Text</id>
     <coordinates>
-      <x>231</x>
-      <y>253</y>
+      <x>198</x>
+      <y>286</y>
       <w>264</w>
       <h>55</h>
     </coordinates>
@@ -196,8 +196,8 @@ style=wordwrap</panel_attributes>
   <element>
     <id>Text</id>
     <coordinates>
-      <x>1364</x>
-      <y>264</y>
+      <x>1331</x>
+      <y>297</y>
       <w>286</w>
       <h>66</h>
     </coordinates>
@@ -210,8 +210,8 @@ style=wordwrap</panel_attributes>
   <element>
     <id>Text</id>
     <coordinates>
-      <x>858</x>
-      <y>253</y>
+      <x>825</x>
+      <y>286</y>
       <w>374</w>
       <h>77</h>
     </coordinates>
@@ -224,8 +224,8 @@ style=wordwrap</panel_attributes>
   <element>
     <id>Text</id>
     <coordinates>
-      <x>396</x>
-      <y>616</y>
+      <x>363</x>
+      <y>649</y>
       <w>374</w>
       <h>66</h>
     </coordinates>
@@ -237,8 +237,8 @@ style=wordwrap</panel_attributes>
   <element>
     <id>Text</id>
     <coordinates>
-      <x>638</x>
-      <y>429</y>
+      <x>605</x>
+      <y>462</y>
       <w>330</w>
       <h>66</h>
     </coordinates>
@@ -250,8 +250,8 @@ style=wordwrap</panel_attributes>
   <element>
     <id>Text</id>
     <coordinates>
-      <x>946</x>
-      <y>616</y>
+      <x>913</x>
+      <y>649</y>
       <w>396</w>
       <h>77</h>
     </coordinates>
@@ -264,8 +264,8 @@ style=wordwrap</panel_attributes>
   <element>
     <id>UMLSpecialState</id>
     <coordinates>
-      <x>715</x>
-      <y>77</y>
+      <x>682</x>
+      <y>110</y>
       <w>22</w>
       <h>22</h>
     </coordinates>
@@ -275,8 +275,8 @@ style=wordwrap</panel_attributes>
   <element>
     <id>UMLState</id>
     <coordinates>
-      <x>1232</x>
-      <y>55</y>
+      <x>1199</x>
+      <y>88</y>
       <w>297</w>
       <h>154</h>
     </coordinates>
@@ -292,8 +292,8 @@ valign=top
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>1353</x>
-      <y>198</y>
+      <x>1320</x>
+      <y>231</y>
       <w>33</w>
       <h>187</h>
     </coordinates>

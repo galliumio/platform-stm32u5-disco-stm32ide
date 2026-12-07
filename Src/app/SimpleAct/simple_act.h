@@ -125,15 +125,15 @@ class sc_simple_act
 
 	struct data_model
 	{
-		user_model *user;
+		user_model &user;
 		state *cur_state;
 		template <class S> bool In() { return cur_state->in(S::id()); }
-		data_model(user_model* um)
+		data_model(user_model &um)
 		: user(um)
 		{}
 	} model;
 
-	sc_simple_act(user_model *user = nullptr)
+	sc_simple_act(user_model &user)
 	: model(user)
 	{
 		model.cur_state = get_state<scxml>();

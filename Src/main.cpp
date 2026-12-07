@@ -22,20 +22,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-#ifndef APP_ENABLE_DEMO_PING
-#define APP_ENABLE_DEMO_PING 0
-#endif
-// SimpleAct uses LED1 and LED2.
-// Demo ping disables SimpleAct because both use the same LEDs.
-#ifndef APP_ENABLE_SIMPLE_ACT
-#define APP_ENABLE_SIMPLE_ACT (APP_ENABLE_DEMO_PING ? 0 : 1)
-#endif
-#if APP_ENABLE_DEMO_PING && APP_ENABLE_SIMPLE_ACT
-#error APP_ENABLE_DEMO_PING and APP_ENABLE_SIMPLE_ACT are mutually exclusive (board LEDs).
-#endif
-#ifndef APP_ENABLE_TEST_THREAD
-#define APP_ENABLE_TEST_THREAD (APP_ENABLE_SIMPLE_ACT ? 1 : 0)
-#endif
+#include "app_config.h"
 #include <cstdio>
 
 #if APP_ENABLE_DEMO_PING
@@ -43,6 +30,9 @@
 #endif
 #if APP_ENABLE_SIMPLE_ACT
 #include "SimpleAct.h"
+#endif
+#if APP_ENABLE_COMPOSITE_ACT
+#include "CompositeAct.h"
 #endif
 #include "app_hsmn.h"
 #include "fw.h"
@@ -64,7 +54,7 @@ using namespace fw;
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-// Default build runs SimpleAct and test_thread unless APP_ENABLE_DEMO_PING=1.
+// Default build runs CompositeAct and test_thread (see app_config.h).
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -83,6 +73,9 @@ static Demo demo2("Demo2", app::kDemo2, app::kPrioDemo2, app::kDemo1, false);
 #endif
 #if APP_ENABLE_SIMPLE_ACT
 static SimpleAct simple_act;
+#endif
+#if APP_ENABLE_COMPOSITE_ACT
+static CompositeAct composite_act;
 #endif
 /* USER CODE END PV */
 
@@ -160,6 +153,12 @@ int main(void)
 #endif
 #if APP_ENABLE_SIMPLE_ACT
   if (!simple_act.Start())
+  {
+    Error_Handler();
+  }
+#endif
+#if APP_ENABLE_COMPOSITE_ACT
+  if (!composite_act.Start())
   {
     Error_Handler();
   }

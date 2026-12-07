@@ -1,0 +1,12 @@
+<scxml initial="root" name="composite_reg" version="0.9" xmlns="http://www.w3.org/2005/07/scxml">
+    <!-- Default transition type is internal. Add 'type="external"' for external type. -->
+    <state id="root" initial="stopped">
+        <transition event="CompositeRegStartReq"/>
+        <state id="stopped">
+            <transition event="CompositeRegStartReq" target="started"/>
+        </state>
+        <state id="started">
+            <transition event="CompositeRegStopReq" target="stopped"/>
+        </state>
+    </state>
+</scxml>

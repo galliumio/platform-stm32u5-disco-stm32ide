@@ -37,11 +37,17 @@ enum : fw::Reason {
 // Interface evt classes for SimpleAct.
 class SimpleActStartReq : public fw::Evt {
  public:
+  // Must exceed SimpleAct::kTestTimerMs.
+  static constexpr uint32_t kTimeoutMs = 2500U;
+
   SimpleActStartReq() : Evt(evt::SimpleActStartReq) {}
 };
 
 class SimpleActStopReq : public fw::Evt {
  public:
+  // Must exceed SimpleAct::kTestTimerMs.
+  static constexpr uint32_t kTimeoutMs = 2500U;
+
   SimpleActStopReq() : Evt(evt::SimpleActStopReq) {}
 };
 

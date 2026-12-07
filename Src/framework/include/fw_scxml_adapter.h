@@ -42,20 +42,16 @@ class ScxmlAdapter : public IScxmlAdapter {
    * @param machine scxmlcc machine instance.
    * @param type_to_handler Maps packed evt type to statechart event token.
    */
-  ScxmlAdapter(UserModel* model, Machine* machine,
+  ScxmlAdapter(UserModel& model, Machine& machine,
                MachineEvent (*type_to_handler)(uint16_t type))
       : model_(model), machine_(machine), type_to_handler_(type_to_handler) {
-    FW_ASSERT(model != nullptr && machine != nullptr && type_to_handler != nullptr);
+    FW_ASSERT(type_to_handler != nullptr);
   }
 
-  void Init() override {
-    FW_ASSERT(machine_ != nullptr);
-    machine_->init();
-  }
+  void Init() override { machine_.init(); }
 
   void DispatchMicroStep(Evt* evt) override {
-    FW_ASSERT(machine_ != nullptr && type_to_handler_ != nullptr && model_ != nullptr &&
-              evt != nullptr);
+    FW_ASSERT(type_to_handler_ != nullptr && evt != nullptr);
 
     MachineEvent machine_event = type_to_handler_(evt->type());
     if (machine_event == nullptr) {
@@ -64,14 +60,14 @@ class ScxmlAdapter : public IScxmlAdapter {
       return;
     }
 
-    model_->set_curr_evt(evt);
-    machine_->dispatch_int(machine_event);
-    model_->set_curr_evt(nullptr);
+    model_.set_curr_evt(evt);
+    machine_.dispatch_int(machine_event);
+    model_.set_curr_evt(nullptr);
   }
 
  private:
-  UserModel* model_{nullptr};
-  Machine* machine_{nullptr};
+  UserModel& model_;
+  Machine& machine_;
   // Maps packed evt type to statechart event token.
   MachineEvent (*type_to_handler_)(uint16_t){nullptr};
 };
