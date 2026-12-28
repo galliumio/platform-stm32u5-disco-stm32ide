@@ -68,13 +68,13 @@ valign=top
     </coordinates>
     <panel_attributes>stopping
 --
-entry/ state_timer_.Start(), GreenLedOn()
-       for (reg in regions_[4])
-         SendReq(CompositeRegStopReq, reg)
+entry
+/ state_timer_.Start(), GreenLedOn()
+  for (reg in regions_[4])
+    SendReq(CompositeRegStopReq, reg)
 exit/ state_timer_.Stop(), GreenLedOff(), Recall()
 
 StateTimer / Raise(Failed(TIMEOUT))
-
 CompositeActStopReq / Defer(e)
 CompositeRegStopCfm
 / if (!CheckCfm()) Raise(Failed(error))
@@ -94,13 +94,13 @@ valign=top
     </coordinates>
     <panel_attributes>starting
 --
-entry/ state_timer_.Start(), GreenLedOn()
-       for (reg in regions_[4])
-         SendReq(CompositeRegStartReq, reg)
+entry
+/ state_timer_.Start(), GreenLedOn()
+  for (reg in regions_[4])
+    SendReq(CompositeRegStartReq, reg)
 exit/ state_timer_.Stop(), GreenLedOff()
 
 StateTimer / Raise(Failed(TIMEOUT))
-
 CompositeRegStartCfm
 / if (!CheckCfm()) Raise(Failed(error))
   else if (allReceived) Raise(Done)
