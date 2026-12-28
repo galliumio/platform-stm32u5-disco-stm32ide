@@ -198,7 +198,7 @@ void Machine::state_actions<Machine::state_starting>::exit(Machine::data_model& 
 template <>
 void Machine::transition_actions<&Machine::state::event_CompositeRegStartCfm,
                                  Machine::state_starting>::run(Machine::data_model& m) {
-  LogEvt(m.user);
+  LogErrorEvt(m.user);
   fw::ErrorEvt const& cfm = ERROR_EVT_CAST(m.user.e());
   bool all_received = false;
   if (!m.user.CheckCfm(cfm, all_received)) {
@@ -288,7 +288,7 @@ void Machine::transition_actions<&Machine::state::event_CompositeActStopReq,
 template <>
 void Machine::transition_actions<&Machine::state::event_CompositeRegStopCfm,
                                  Machine::state_stopping>::run(Machine::data_model& m) {
-  LogEvt(m.user);
+  LogErrorEvt(m.user);
   fw::ErrorEvt const& cfm = ERROR_EVT_CAST(m.user.e());
   bool all_received = false;
   if (!m.user.CheckCfm(cfm, all_received)) {

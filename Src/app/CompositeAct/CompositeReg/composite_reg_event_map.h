@@ -21,7 +21,10 @@ struct EventHandler {
 
 static constexpr EventHandler kEventMap[] = {
 	{ static_cast<uint16_t>(app::evt::CompositeRegStartReq), &sc_composite_reg::state::event_CompositeRegStartReq },
-	{ static_cast<uint16_t>(app::evt::CompositeRegStopReq), &sc_composite_reg::state::event_CompositeRegStopReq }
+	{ static_cast<uint16_t>(app::evt::CompositeRegStopReq), &sc_composite_reg::state::event_CompositeRegStopReq },
+	{ static_cast<uint16_t>(CompositeReg::evt::Done), &sc_composite_reg::state::event_Done },
+	{ static_cast<uint16_t>(CompositeReg::evt::Failed), &sc_composite_reg::state::event_Failed },
+	{ static_cast<uint16_t>(CompositeReg::evt::TestTimer), &sc_composite_reg::state::event_TestTimer }
 };
 
 inline sc_composite_reg::event type_to_handler(uint16_t type) {

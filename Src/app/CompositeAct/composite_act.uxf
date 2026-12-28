@@ -15,7 +15,7 @@ fontfamily=SansSerif //possible: SansSerif,Serif,Monospaced
       <w>1518</w>
       <h>913</h>
     </coordinates>
-    <panel_attributes>compositeAct::root
+    <panel_attributes>CompositeAct::root
 --
 entry/ for (reg in regions_[4]) reg.Init()
 CompositeActStartReq / SendCfm(CompositeActStartCfm(STATE))

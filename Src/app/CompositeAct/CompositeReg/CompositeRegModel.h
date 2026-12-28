@@ -7,12 +7,19 @@
 
 #include "fw_model.h"
 
+#include "fw_evt.h"
+#include "fw_timer.h"
+
 namespace fw {
 class Active;
 }
 
 class CompositeRegModel : public fw::Model {
  public:
+  // Correlates SendCfm to the active StartReq or StopReq.
+  fw::Evt in_evt;
+  fw::Timer test_timer_;
+
   CompositeRegModel(fw::Hsmn hsmn, fw::Active* container);
 };
 

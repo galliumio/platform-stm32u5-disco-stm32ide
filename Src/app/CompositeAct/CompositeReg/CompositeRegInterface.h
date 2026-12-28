@@ -36,14 +36,14 @@ enum : fw::Reason {
 // Interface evt classes for CompositeReg.
 class CompositeRegStartReq : public fw::Evt {
  public:
-  static constexpr uint32_t kTimeoutMs = 100U;
+  static constexpr uint32_t kTimeoutMs = 250U;
 
   CompositeRegStartReq() : Evt(evt::CompositeRegStartReq) {}
 };
 
 class CompositeRegStopReq : public fw::Evt {
  public:
-  static constexpr uint32_t kTimeoutMs = 100U;
+  static constexpr uint32_t kTimeoutMs = 250U;
 
   CompositeRegStopReq() : Evt(evt::CompositeRegStopReq) {}
 };

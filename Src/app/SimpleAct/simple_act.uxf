@@ -33,7 +33,7 @@ fontfamily=SansSerif //possible: SansSerif,Serif,Monospaced
       <w>1518</w>
       <h>946</h>
     </coordinates>
-    <panel_attributes>simpleAct::root
+    <panel_attributes>SimpleAct::root
 --
 SimpleActStartReq / SendCfm(SimpleActStartCfm(STATE))
 

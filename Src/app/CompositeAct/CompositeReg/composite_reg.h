@@ -22,6 +22,9 @@ class sc_composite_reg
 		virtual ~state(){}
 		virtual state* event_CompositeRegStartReq(sc_composite_reg&) { return 0; }
 		virtual state* event_CompositeRegStopReq(sc_composite_reg&) { return 0; }
+		virtual state* event_Done(sc_composite_reg&) { return 0; }
+		virtual state* event_Failed(sc_composite_reg&) { return 0; }
+		virtual state* event_TestTimer(sc_composite_reg&) { return 0; }
 		virtual state* unconditional(sc_composite_reg&) { return 0; }
 		virtual state* initial(sc_composite_reg&) { return 0; }
 
@@ -147,16 +150,37 @@ class sc_composite_reg
 	{
 		state* initial(sc_composite_reg &sc) { return transition<&state::initial, state_root, state_stopped, internal>()(this, sc); }
 		state* event_CompositeRegStartReq(sc_composite_reg &sc) { state* s; return (s = transition<&state::event_CompositeRegStartReq, state_root>()(this, sc)) || (s = parent_t::event_CompositeRegStartReq(sc)), s; }
+		state* event_CompositeRegStopReq(sc_composite_reg &sc) { state* s; return (s = transition<&state::event_CompositeRegStopReq, state_root, state_stopping, internal>()(this, sc)) || (s = parent_t::event_CompositeRegStopReq(sc)), s; }
 	};
 
 	struct state_stopped : public composite<state_stopped, state_root>
 	{
-		state* event_CompositeRegStartReq(sc_composite_reg &sc) { state* s; return (s = transition<&state::event_CompositeRegStartReq, state_stopped, state_started, internal>()(this, sc)) || (s = parent_t::event_CompositeRegStartReq(sc)), s; }
+		state* event_CompositeRegStartReq(sc_composite_reg &sc) { state* s; return (s = transition<&state::event_CompositeRegStartReq, state_stopped, state_starting, internal>()(this, sc)) || (s = parent_t::event_CompositeRegStartReq(sc)), s; }
+		state* event_CompositeRegStopReq(sc_composite_reg &sc) { state* s; return (s = transition<&state::event_CompositeRegStopReq, state_stopped>()(this, sc)) || (s = parent_t::event_CompositeRegStopReq(sc)), s; }
+	};
+
+	struct state_starting : public composite<state_starting, state_root>
+	{
+		state* event_Done(sc_composite_reg &sc) { state* s; return (s = transition<&state::event_Done, state_starting, state_started, internal>()(this, sc)) || (s = parent_t::event_Done(sc)), s; }
+		state* event_Failed(sc_composite_reg &sc) { state* s; return (s = transition<&state::event_Failed, state_starting, state_stopping, internal>()(this, sc)) || (s = parent_t::event_Failed(sc)), s; }
+		state* event_TestTimer(sc_composite_reg &sc) { state* s; return (s = transition<&state::event_TestTimer, state_starting>()(this, sc)) || (s = parent_t::event_TestTimer(sc)), s; }
 	};
 
 	struct state_started : public composite<state_started, state_root>
 	{
-		state* event_CompositeRegStopReq(sc_composite_reg &sc) { state* s; return (s = transition<&state::event_CompositeRegStopReq, state_started, state_stopped, internal>()(this, sc)) || (s = parent_t::event_CompositeRegStopReq(sc)), s; }
+	};
+
+	struct state_stopping : public composite<state_stopping, state_root>
+	{
+		state* event_CompositeRegStopReq(sc_composite_reg &sc) { state* s; return (s = transition<&state::event_CompositeRegStopReq, state_stopping>()(this, sc)) || (s = parent_t::event_CompositeRegStopReq(sc)), s; }
+		state* event_Done(sc_composite_reg &sc) { state* s; return (s = transition<&state::event_Done, state_stopping, state_stopped, internal>()(this, sc)) || (s = parent_t::event_Done(sc)), s; }
+		state* event_Failed(sc_composite_reg &sc) { state* s; return (s = transition<&state::event_Failed, state_stopping, state_fault, internal>()(this, sc)) || (s = parent_t::event_Failed(sc)), s; }
+		state* event_TestTimer(sc_composite_reg &sc) { state* s; return (s = transition<&state::event_TestTimer, state_stopping>()(this, sc)) || (s = parent_t::event_TestTimer(sc)), s; }
+	};
+
+	struct state_fault : public composite<state_fault, state_root>
+	{
+		state* event_CompositeRegStopReq(sc_composite_reg &sc) { state* s; return (s = transition<&state::event_CompositeRegStopReq, state_fault>()(this, sc)) || (s = parent_t::event_CompositeRegStopReq(sc)), s; }
 	};
 
 	template<class T> T* get_state()
