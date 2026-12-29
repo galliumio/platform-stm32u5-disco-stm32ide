@@ -62,7 +62,7 @@ class CompositeRegStopCfm : public fw::ErrorEvt {
       : ErrorEvt(evt::CompositeRegStopCfm, error, origin, reason) {}
 };
 
-// Debug printf naming (table in CompositeRegActions.cpp). A shared log layer will own this later.
+// Debug printf naming (table in CompositeReg.cpp). A shared log layer will own this later.
 char const* CompositeRegEvtName(uint16_t type);
 
 }  // namespace app
