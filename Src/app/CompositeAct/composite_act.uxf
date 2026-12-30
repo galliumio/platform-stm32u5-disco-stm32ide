@@ -75,7 +75,7 @@ entry
 exit/ state_timer_.Stop(), GreenLedOff(), Recall()
 
 StateTimer / Raise(Failed(TIMEOUT))
-CompositeActStopReq / Defer(e)
+CompositeActStopReq / Defer()
 CompositeRegStopCfm
 / if (!CheckCfm()) Raise(Failed(error))
   else if (allReceived) Raise(Done)

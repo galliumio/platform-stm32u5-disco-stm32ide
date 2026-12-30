@@ -89,7 +89,7 @@ entry/ test_timer_.Start(2s), GreenLedOn()
 exit/ test_timer_.Stop(), GreenLedOff(), Recall()
 
 TestTimer/ Raise(Done)
-SimpleActStopReq / Defer(e)
+SimpleActStopReq / Defer()
 
 valign=top
 </panel_attributes>

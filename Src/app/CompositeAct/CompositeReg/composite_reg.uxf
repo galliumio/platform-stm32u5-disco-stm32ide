@@ -71,7 +71,7 @@ entry/ test_timer_.Start(200ms)
 exit/ test_timer_.Stop(), Recall()
 
 TestTimer/ Raise(Done)
-CompositeRegStopReq / Defer(e)
+CompositeRegStopReq / Defer()
 
 valign=top
 </panel_attributes>
