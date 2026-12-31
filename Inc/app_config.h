@@ -9,7 +9,7 @@
 #define APP_CONFIG_H
 
 #ifndef APP_ENABLE_DEMO_PING
-#define APP_ENABLE_DEMO_PING 0
+#define APP_ENABLE_DEMO_PING 1
 #endif
 
 // CompositeAct is the default app when nothing else is selected.
@@ -27,7 +27,7 @@
 
 // The harness worker drives SysMgr.
 #ifndef APP_ENABLE_TEST_THREAD
-#define APP_ENABLE_TEST_THREAD 1
+#define APP_ENABLE_TEST_THREAD 0
 #endif
 
 #endif  // APP_CONFIG_H

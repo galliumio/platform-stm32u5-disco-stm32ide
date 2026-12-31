@@ -11,16 +11,16 @@
 #include "app_hsmn.h"
 #include "fw.h"
 #include "fw_os_port.h"
-#include "fw_evt_pool.h"
 #include "fw_span.h"
 #include "SysMgrInterface.h"
 
 #include <array>
 #include <cstdio>
 
+using namespace fw;
+
 namespace {
 
-constexpr fw::Hsmn kTargetHsmn = app::kSysMgr;
 constexpr uint32_t kTestWaitMs = app::SysMgrStartReq::kTimeoutMs;
 constexpr uint32_t kBootDelayMs = 200U;
 constexpr uint32_t kWaitAfterStartMs = 2U * kTestWaitMs;
@@ -29,50 +29,44 @@ constexpr uint32_t kWaitAfterSecondStopMs =
     (kTestWaitMs > kSecondStopGapMs ? (kTestWaitMs - kSecondStopGapMs) : 0U) + kTestWaitMs;
 
 alignas(8) std::array<uint8_t, 2048U> g_test_thread_stack{};
-alignas(8) fw::os::ThreadControl g_test_thread_control{};
-
-void PostReq(fw::Evt* evt) {
-  evt->set_to(kTargetHsmn);
-  fw::evt_pool::SetDynamic(evt);
-  fw::Fw::Post(evt);
-}
+alignas(8) os::ThreadControl g_test_thread_control{};
 
 void PostStartReq() {
   std::printf("** test thread: post SysMgrStartReq **\n");
-  PostReq(new app::SysMgrStartReq());
+  Fw::Send(new app::SysMgrStartReq(), app::kSysMgr);
 }
 
 void PostStopReq() {
   std::printf("** test thread: post SysMgrStopReq **\n");
-  PostReq(new app::SysMgrStopReq());
+  Fw::Send(new app::SysMgrStopReq(), app::kSysMgr);
 }
 
 void TestThreadEntry(void* /*arg*/) {
-  fw::os::ThreadSleepMs(kBootDelayMs);
+  os::ThreadSleepMs(kBootDelayMs);
 
   for (;;) {
     PostStartReq();
-    fw::os::ThreadSleepMs(kWaitAfterStartMs);
+    os::ThreadSleepMs(kWaitAfterStartMs);
     PostStopReq();
-    fw::os::ThreadSleepMs(kSecondStopGapMs);
+    os::ThreadSleepMs(kSecondStopGapMs);
     PostStopReq();
-    fw::os::ThreadSleepMs(kWaitAfterSecondStopMs);
+    os::ThreadSleepMs(kWaitAfterSecondStopMs);
   }
 }
 
 }  // namespace
 
 bool TestThreadStart() {
-  fw::os::ThreadHandle const thread = &g_test_thread_control;
+  os::ThreadHandle const thread = &g_test_thread_control;
 
-  fw::os::ThreadParams tp{};
+  os::ThreadParams tp{};
   tp.name_ = "test thread";
-  tp.stack_ = fw::MakeSpan(g_test_thread_stack);
+  tp.stack_ = MakeSpan(g_test_thread_stack);
   tp.fw_priority_ = app::kPrioTestThread;
   tp.entry_ = &TestThreadEntry;
   tp.arg_ = nullptr;
 
-  if (!fw::os::ThreadStart(thread, tp)) {
+  if (!os::ThreadStart(thread, tp)) {
     std::printf("TestThreadStart: ThreadStart failed\n");
     return false;
   }

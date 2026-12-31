@@ -22,6 +22,8 @@ class sc_sys_mgr
 		virtual ~state(){}
 		virtual state* event_CompositeActStartCfm(sc_sys_mgr&) { return 0; }
 		virtual state* event_CompositeActStopCfm(sc_sys_mgr&) { return 0; }
+		virtual state* event_DemoStartCfm(sc_sys_mgr&) { return 0; }
+		virtual state* event_DemoStopCfm(sc_sys_mgr&) { return 0; }
 		virtual state* event_Done(sc_sys_mgr&) { return 0; }
 		virtual state* event_Failed(sc_sys_mgr&) { return 0; }
 		virtual state* event_IdleCntTimer(sc_sys_mgr&) { return 0; }
@@ -186,6 +188,7 @@ class sc_sys_mgr
 	struct state_starting1 : public composite<state_starting1, state_starting>
 	{
 		state* event_CompositeActStartCfm(sc_sys_mgr &sc) { state* s; return (s = transition<&state::event_CompositeActStartCfm, state_starting1>()(this, sc)) || (s = parent_t::event_CompositeActStartCfm(sc)), s; }
+		state* event_DemoStartCfm(sc_sys_mgr &sc) { state* s; return (s = transition<&state::event_DemoStartCfm, state_starting1>()(this, sc)) || (s = parent_t::event_DemoStartCfm(sc)), s; }
 		state* event_Next(sc_sys_mgr &sc) { state* s; return (s = transition<&state::event_Next, state_starting1, state_starting2, internal>()(this, sc)) || (s = parent_t::event_Next(sc)), s; }
 		state* event_SimpleActStartCfm(sc_sys_mgr &sc) { state* s; return (s = transition<&state::event_SimpleActStartCfm, state_starting1>()(this, sc)) || (s = parent_t::event_SimpleActStartCfm(sc)), s; }
 	};
@@ -229,6 +232,7 @@ class sc_sys_mgr
 	struct state_stopping1 : public composite<state_stopping1, state_stopping>
 	{
 		state* event_CompositeActStopCfm(sc_sys_mgr &sc) { state* s; return (s = transition<&state::event_CompositeActStopCfm, state_stopping1>()(this, sc)) || (s = parent_t::event_CompositeActStopCfm(sc)), s; }
+		state* event_DemoStopCfm(sc_sys_mgr &sc) { state* s; return (s = transition<&state::event_DemoStopCfm, state_stopping1>()(this, sc)) || (s = parent_t::event_DemoStopCfm(sc)), s; }
 		state* event_SimpleActStopCfm(sc_sys_mgr &sc) { state* s; return (s = transition<&state::event_SimpleActStopCfm, state_stopping1>()(this, sc)) || (s = parent_t::event_SimpleActStopCfm(sc)), s; }
 	};
 

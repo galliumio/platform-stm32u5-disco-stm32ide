@@ -44,6 +44,18 @@ Active* Fw::GetActive(Hsmn hsmn) {
   return g_active_by_hsmn[hsmn];
 }
 
+void Fw::Send(Evt* evt) {
+  FW_ASSERT(evt != nullptr);
+  evt_pool::SetDynamic(evt);
+  Post(evt);
+}
+
+void Fw::Send(Evt* evt, Hsmn to) {
+  FW_ASSERT(evt != nullptr);
+  evt->set_to(to);
+  Send(evt);
+}
+
 void Fw::Post(Evt* evt) {
   FW_ASSERT(evt != nullptr);
   Active* const dest = GetActive(evt->to());

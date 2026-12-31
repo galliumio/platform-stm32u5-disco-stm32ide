@@ -23,6 +23,11 @@ Model::Model(Hsmn hsmn, Active* container) : hsmn_(hsmn), container_(container) 
   FW_ASSERT(container->hsmn() != kHsmnUndef);
 }
 
+char const* Model::name() const {
+  FW_ASSERT(container() != nullptr);
+  return container()->name();
+}
+
 void Model::RegisterTimer(Timer const* timer) {
   FW_ASSERT(timer != nullptr);
   if (registered_timer_count_ >= kMaxRegisteredTimers) {

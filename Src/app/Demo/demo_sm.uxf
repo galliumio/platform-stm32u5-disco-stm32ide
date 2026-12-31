@@ -1,0 +1,345 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<diagram program="umlet" version="15.1">
+  <help_text>// Uncomment the following line to change the fontsize and font:
+fontsize=11
+fontfamily=SansSerif //possible: SansSerif,Serif,Monospaced
+
+// Demo: SysMgr StartReq/StopReq + Demo1&lt;-&gt;Demo2 ping in started.
+// Top level under root: stopped, started, fault (no starting/stopping).
+// Lifecycle Cfm replies use the incoming req (no in_evt_).
+// Chart stem is demo_sm so generated demo_sm.h does not collide with Demo.h on Windows.
+
+//////////////////////////////////////////////////////////////////////////////////////////////
+// Welcome to UMLet!
+//////////////////////////////////////////////////////////////////////////////////////////////
+</help_text>
+  <zoom_level>8</zoom_level>
+  <element>
+    <id>UMLState</id>
+    <coordinates>
+      <x>200</x>
+      <y>184</y>
+      <w>1384</w>
+      <h>728</h>
+    </coordinates>
+    <panel_attributes>Demo::root
+--
+DemoStartReq / SendCfm(DemoStartCfm(STATE), req)
+
+valign=top
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLState</id>
+    <coordinates>
+      <x>712</x>
+      <y>256</y>
+      <w>312</w>
+      <h>88</h>
+    </coordinates>
+    <panel_attributes>stopped
+--
+DemoStopReq
+/ SendCfm(DemoStopCfm(SUCCESS), req)
+
+valign=top
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLState</id>
+    <coordinates>
+      <x>240</x>
+      <y>448</y>
+      <w>1288</w>
+      <h>416</h>
+    </coordinates>
+    <panel_attributes>started
+--
+entry/ if (kickoff_ping_) Raise(Kickoff)
+exit/ ClearPingLed()
+
+valign=top
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLState</id>
+    <coordinates>
+      <x>288</x>
+      <y>608</y>
+      <w>240</w>
+      <h>120</h>
+    </coordinates>
+    <panel_attributes>waiting_req
+--
+
+valign=top
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLState</id>
+    <coordinates>
+      <x>736</x>
+      <y>608</y>
+      <w>272</w>
+      <h>136</h>
+    </coordinates>
+    <panel_attributes>pausing
+--
+entry/ ping_pause_timer_.Start(500ms), SetPingLed()
+exit/ ping_pause_timer_.Stop()
+
+valign=top
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLState</id>
+    <coordinates>
+      <x>1200</x>
+      <y>608</y>
+      <w>272</w>
+      <h>136</h>
+    </coordinates>
+    <panel_attributes>waiting_cfm
+--
+entry/ SendReq(DemoPingReq)
+exit/ ClearPingLed()
+
+DemoPingCfm
+/ if (!CheckCfm()) Raise(Failed(error))
+  else if (all_received) Raise(Done)
+
+valign=top
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLState</id>
+    <coordinates>
+      <x>1184</x>
+      <y>256</y>
+      <w>224</w>
+      <h>88</h>
+    </coordinates>
+    <panel_attributes>fault
+--
+DemoStopReq
+/ SendCfm(DemoStopCfm(STATE), req)
+
+valign=top
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLSpecialState</id>
+    <coordinates>
+      <x>792</x>
+      <y>224</y>
+      <w>16</w>
+      <h>16</h>
+    </coordinates>
+    <panel_attributes>type=initial</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>800</x>
+      <y>224</y>
+      <w>56</w>
+      <h>48</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;&gt;&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;50.0;10.0;50.0;40.0</additional_attributes>
+  </element>
+  <element>
+    <id>UMLSpecialState</id>
+    <coordinates>
+      <x>328</x>
+      <y>576</y>
+      <w>16</w>
+      <h>16</h>
+    </coordinates>
+    <panel_attributes>type=initial</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>336</x>
+      <y>576</y>
+      <w>56</w>
+      <h>48</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;&gt;&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;50.0;10.0;50.0;40.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>800</x>
+      <y>336</y>
+      <w>24</w>
+      <h>128</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;&gt;&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;10.0;140.0</additional_attributes>
+  </element>
+  <element>
+    <id>Text</id>
+    <coordinates>
+      <x>624</x>
+      <y>376</y>
+      <w>200</w>
+      <h>32</h>
+    </coordinates>
+    <panel_attributes>DemoStartReq
+/ SendCfm(DemoStartCfm(SUCCESS), req)
+style=wordwrap</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>928</x>
+      <y>336</y>
+      <w>24</w>
+      <h>128</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;</panel_attributes>
+    <additional_attributes>10.0;140.0;10.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Text</id>
+    <coordinates>
+      <x>944</x>
+      <y>376</y>
+      <w>192</w>
+      <h>32</h>
+    </coordinates>
+    <panel_attributes>DemoStopReq
+/ SendCfm(DemoStopCfm(SUCCESS), req)
+style=wordwrap</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>400</x>
+      <y>552</y>
+      <w>952</w>
+      <h>72</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;&gt;&gt;</panel_attributes>
+    <additional_attributes>10.0;70.0;10.0;10.0;1170.0;10.0;1170.0;70.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>520</x>
+      <y>672</y>
+      <w>232</w>
+      <h>24</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;&gt;&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;270.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>1000</x>
+      <y>672</y>
+      <w>216</w>
+      <h>24</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;&gt;&gt;</panel_attributes>
+    <additional_attributes>10.0;10.0;250.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>400</x>
+      <y>720</y>
+      <w>952</w>
+      <h>96</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;&gt;&gt;</panel_attributes>
+    <additional_attributes>1170.0;30.0;1170.0;100.0;10.0;100.0;10.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>1288</x>
+      <y>336</y>
+      <w>24</w>
+      <h>128</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;&gt;&gt;</panel_attributes>
+    <additional_attributes>10.0;140.0;10.0;10.0</additional_attributes>
+  </element>
+  <element>
+    <id>Text</id>
+    <coordinates>
+      <x>1304</x>
+      <y>384</y>
+      <w>48</w>
+      <h>24</h>
+    </coordinates>
+    <panel_attributes>Failed
+style=wordwrap</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Text</id>
+    <coordinates>
+      <x>776</x>
+      <y>536</y>
+      <w>224</w>
+      <h>24</h>
+    </coordinates>
+    <panel_attributes>Kickoff / SetPingLed()
+style=wordwrap</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Text</id>
+    <coordinates>
+      <x>1056</x>
+      <y>656</y>
+      <w>96</w>
+      <h>32</h>
+    </coordinates>
+    <panel_attributes>PingPauseTimer
+style=wordwrap</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Text</id>
+    <coordinates>
+      <x>824</x>
+      <y>776</y>
+      <w>104</w>
+      <h>32</h>
+    </coordinates>
+    <panel_attributes>Done
+style=wordwrap</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Text</id>
+    <coordinates>
+      <x>536</x>
+      <y>648</y>
+      <w>184</w>
+      <h>40</h>
+    </coordinates>
+    <panel_attributes>DemoPingReq
+/ SendCfm(DemoPingCfm(SUCCESS), req)
+style=wordwrap</panel_attributes>
+    <additional_attributes/>
+  </element>
+</diagram>

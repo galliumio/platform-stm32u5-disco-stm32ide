@@ -9,11 +9,11 @@
 #include "app_hsmn.h"
 #include "fw_def.h"
 #include "fw_evt.h"
+#include "fw_util.h"
 
 #include "CompositeActInterface.h"
 #include "SimpleActInterface.h"
-
-#include <algorithm>
+#include "DemoInterface.h"
 
 namespace app {
 
@@ -51,8 +51,9 @@ class SysMgrStartReq : public fw::Evt {
   // prestarting + max enabled child start + margin. Pass-through stages add 0.
   static constexpr uint32_t kTimeoutMs =
       kSysMgrIdleCntInitMs +
-      std::max(APP_ENABLE_COMPOSITE_ACT ? CompositeActStartReq::kTimeoutMs : 0U,
-               APP_ENABLE_SIMPLE_ACT ? SimpleActStartReq::kTimeoutMs : 0U) +
+      fw::Max(APP_ENABLE_COMPOSITE_ACT ? CompositeActStartReq::kTimeoutMs : 0U,
+              APP_ENABLE_SIMPLE_ACT ? SimpleActStartReq::kTimeoutMs : 0U,
+              APP_ENABLE_DEMO_PING ? DemoStartReq::kTimeoutMs : 0U) +
       kSysMgrTimeoutMargin;
 
   SysMgrStartReq() : Evt(evt::SysMgrStartReq) {}
@@ -62,8 +63,9 @@ class SysMgrStopReq : public fw::Evt {
  public:
   // max enabled child stop + margin. Pass-through stages add 0.
   static constexpr uint32_t kTimeoutMs =
-      std::max(APP_ENABLE_COMPOSITE_ACT ? CompositeActStopReq::kTimeoutMs : 0U,
-               APP_ENABLE_SIMPLE_ACT ? SimpleActStopReq::kTimeoutMs : 0U) +
+      fw::Max(APP_ENABLE_COMPOSITE_ACT ? CompositeActStopReq::kTimeoutMs : 0U,
+              APP_ENABLE_SIMPLE_ACT ? SimpleActStopReq::kTimeoutMs : 0U,
+              APP_ENABLE_DEMO_PING ? DemoStopReq::kTimeoutMs : 0U) +
       kSysMgrTimeoutMargin;
 
   SysMgrStopReq() : Evt(evt::SysMgrStopReq) {}

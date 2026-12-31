@@ -10,9 +10,11 @@
 #include "SysMgrModel.h"
 #include "CompositeActInterface.h"
 #include "SimpleActInterface.h"
+#include "DemoInterface.h"
 #include "app_config.h"
 #include "fw_error.h"
 #include "fw_macro.h"
+#include "fw_util.h"
 #include "periph.h"
 
 #include <algorithm>
@@ -61,6 +63,11 @@ static char const* const kSimpleActInterfaceEvtName[] = {
     SIMPLE_ACT_INTERFACE_EVT
 };
 
+static char const* const kDemoInterfaceEvtName[] = {
+    "kDemoInterfaceEvtStart",
+    DEMO_INTERFACE_EVT
+};
+
 #undef ADD_EVT
 
 char const* SysMgrEvtName(uint16_t const t) {
@@ -85,6 +92,9 @@ char const* SysMgrEvtName(uint16_t const t) {
     }
     if (hsmn == app::kSimpleAct && i < ARRAY_COUNT(kSimpleActInterfaceEvtName)) {
       return kSimpleActInterfaceEvtName[i];
+    }
+    if ((hsmn == app::kDemo1 || hsmn == app::kDemo2) && i < ARRAY_COUNT(kDemoInterfaceEvtName)) {
+      return kDemoInterfaceEvtName[i];
     }
   }
   return "?";
@@ -226,8 +236,9 @@ template <>
 void Machine::state_actions<Machine::state_starting>::enter(Machine::data_model& m) {
   static_assert(app::SysMgrStartReq::kTimeoutMs >
                 (app::kSysMgrIdleCntInitMs +
-                 std::max(APP_ENABLE_COMPOSITE_ACT ? app::CompositeActStartReq::kTimeoutMs : 0U,
-                          APP_ENABLE_SIMPLE_ACT ? app::SimpleActStartReq::kTimeoutMs : 0U)));
+                 fw::Max(APP_ENABLE_COMPOSITE_ACT ? app::CompositeActStartReq::kTimeoutMs : 0U,
+                         APP_ENABLE_SIMPLE_ACT ? app::SimpleActStartReq::kTimeoutMs : 0U,
+                         APP_ENABLE_DEMO_PING ? app::DemoStartReq::kTimeoutMs : 0U)));
   std::printf("[SysMgr] enter starting\n");
   m.user.state_timer_.Start(app::SysMgrStartReq::kTimeoutMs);
 }
@@ -300,6 +311,11 @@ void Machine::state_actions<Machine::state_starting1>::enter(Machine::data_model
   m.user.SendReq(new app::SimpleActStartReq(), app::kSimpleAct, first);
   first = false;
 #endif
+#if APP_ENABLE_DEMO_PING
+  m.user.SendReq(new app::DemoStartReq(), app::kDemo1, first);
+  first = false;
+  m.user.SendReq(new app::DemoStartReq(), app::kDemo2, first);
+#endif
   if (first) {
     m.user.Raise(new fw::Evt(SysMgr::evt::Next));
   }
@@ -313,6 +329,12 @@ void Machine::transition_actions<&Machine::state::event_CompositeActStartCfm,
 
 template <>
 void Machine::transition_actions<&Machine::state::event_SimpleActStartCfm,
+                                 Machine::state_starting1>::run(Machine::data_model& m) {
+  HandleCfm(m.user, SysMgr::evt::Next);
+}
+
+template <>
+void Machine::transition_actions<&Machine::state::event_DemoStartCfm,
                                  Machine::state_starting1>::run(Machine::data_model& m) {
   HandleCfm(m.user, SysMgr::evt::Next);
 }
@@ -400,8 +422,9 @@ void Machine::transition_actions<&Machine::state::initial, Machine::state_stoppi
 template <>
 void Machine::state_actions<Machine::state_stopping>::enter(Machine::data_model& m) {
   static_assert(app::SysMgrStopReq::kTimeoutMs >
-                std::max(APP_ENABLE_COMPOSITE_ACT ? app::CompositeActStopReq::kTimeoutMs : 0U,
-                         APP_ENABLE_SIMPLE_ACT ? app::SimpleActStopReq::kTimeoutMs : 0U));
+                fw::Max(APP_ENABLE_COMPOSITE_ACT ? app::CompositeActStopReq::kTimeoutMs : 0U,
+                        APP_ENABLE_SIMPLE_ACT ? app::SimpleActStopReq::kTimeoutMs : 0U,
+                        APP_ENABLE_DEMO_PING ? app::DemoStopReq::kTimeoutMs : 0U));
   std::printf("[SysMgr] enter stopping\n");
   m.user.state_timer_.Start(app::SysMgrStopReq::kTimeoutMs);
 }
@@ -511,6 +534,11 @@ void Machine::state_actions<Machine::state_stopping1>::enter(Machine::data_model
   m.user.SendReq(new app::SimpleActStopReq(), app::kSimpleAct, first);
   first = false;
 #endif
+#if APP_ENABLE_DEMO_PING
+  m.user.SendReq(new app::DemoStopReq(), app::kDemo1, first);
+  first = false;
+  m.user.SendReq(new app::DemoStopReq(), app::kDemo2, first);
+#endif
   if (first) {
     m.user.Raise(new fw::Evt(SysMgr::evt::Done));
   }
@@ -524,6 +552,12 @@ void Machine::transition_actions<&Machine::state::event_CompositeActStopCfm,
 
 template <>
 void Machine::transition_actions<&Machine::state::event_SimpleActStopCfm,
+                                 Machine::state_stopping1>::run(Machine::data_model& m) {
+  HandleCfm(m.user, SysMgr::evt::Done);
+}
+
+template <>
+void Machine::transition_actions<&Machine::state::event_DemoStopCfm,
                                  Machine::state_stopping1>::run(Machine::data_model& m) {
   HandleCfm(m.user, SysMgr::evt::Done);
 }

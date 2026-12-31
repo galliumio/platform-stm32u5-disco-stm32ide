@@ -1,0 +1,30 @@
+<scxml initial="root" name="demo" version="0.9" xmlns="http://www.w3.org/2005/07/scxml">
+    <!-- Default transition type is internal. Add 'type="external"' for external type. -->
+    <!-- File stem is demo_sm so generated demo_sm.h does not collide with Demo.h on Windows. -->
+    <!-- SCXML @name stays demo so Gallium maps Demo* interface events to app::evt. -->
+    <state id="root" initial="stopped">
+        <transition event="DemoStartReq"/>
+        <state id="stopped">
+            <transition event="DemoStartReq" target="started"/>
+            <transition event="DemoStopReq"/>
+        </state>
+        <state id="started" initial="waiting_req">
+            <transition event="DemoStopReq" target="stopped"/>
+            <transition event="Failed" target="fault"/>
+            <state id="waiting_req">
+                <transition event="Kickoff" target="waiting_cfm"/>
+                <transition event="DemoPingReq" target="pausing"/>
+            </state>
+            <state id="pausing">
+                <transition event="PingPauseTimer" target="waiting_cfm"/>
+            </state>
+            <state id="waiting_cfm">
+                <transition event="DemoPingCfm"/>
+                <transition event="Done" target="waiting_req"/>
+            </state>
+        </state>
+        <state id="fault">
+            <transition event="DemoStopReq"/>
+        </state>
+    </state>
+</scxml>

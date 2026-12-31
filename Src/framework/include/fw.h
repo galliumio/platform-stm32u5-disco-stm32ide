@@ -42,6 +42,22 @@ class Fw {
   static void Post(Evt* evt);
 
   /**
+   * @brief Marks evt dynamic and posts using routing already on evt.
+   * @param evt Heap-allocated event. Marked dynamic before post.
+   * @note For threads outside Model (e.g. main). Does not set from() or seq().
+   *       evt->to() must be set before Send.
+   */
+  static void Send(Evt* evt);
+
+  /**
+   * @brief Sets evt->to(), marks dynamic, and posts.
+   * @param evt Heap-allocated event. Marked dynamic before post.
+   * @param to Destination HSMN.
+   * @note For threads outside Model. Does not set from() or seq().
+   */
+  static void Send(Evt* evt, Hsmn to);
+
+  /**
    * @brief Releases a dynamic event when its retain count reaches zero.
    * @param evt May be null. Ignores static storage.
    */

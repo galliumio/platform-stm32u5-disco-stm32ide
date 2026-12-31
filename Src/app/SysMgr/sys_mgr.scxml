@@ -21,6 +21,7 @@
                 <transition event="Next" target="starting2"/>
                 <transition event="CompositeActStartCfm"/>
                 <transition event="SimpleActStartCfm"/>
+                <transition event="DemoStartCfm"/>
             </state>
             <state id="starting2">
                 <transition event="Next" target="starting3"/>
@@ -47,6 +48,7 @@
             <state id="stopping1">
                 <transition event="CompositeActStopCfm"/>
                 <transition event="SimpleActStopCfm"/>
+                <transition event="DemoStopCfm"/>
             </state>
         </state>
         <state id="fault">

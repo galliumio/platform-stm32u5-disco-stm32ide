@@ -35,9 +35,9 @@
 #include "CompositeAct.h"
 #endif
 #include "SysMgr.h"
+#include "SysMgrInterface.h"
 #include "app_hsmn.h"
 #include "fw.h"
-#include "fw_evt_pool.h"
 #include "periph.h"
 #if APP_ENABLE_TEST_THREAD
 #include "test_thread.h"
@@ -56,7 +56,7 @@ using namespace fw;
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-// Default build runs CompositeAct and test_thread (see app_config.h).
+// Default build runs Demo ping; main posts SysMgrStartReq (see app_config.h).
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -173,6 +173,11 @@ int main(void)
   if (!TestThreadStart())
   {
     Error_Handler();
+  }
+#else
+  {
+    std::printf("** main: post SysMgrStartReq **\n");
+    Fw::Send(new app::SysMgrStartReq(), app::kSysMgr);
   }
 #endif
   if (!Fw::Start())

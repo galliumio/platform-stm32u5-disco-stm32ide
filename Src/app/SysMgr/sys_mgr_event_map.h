@@ -10,6 +10,7 @@
 #include <cstdint>
 #include "sys_mgr.h"
 #include "CompositeActInterface.h"
+#include "DemoInterface.h"
 #include "SimpleActInterface.h"
 #include "SysMgrInterface.h"
 #include "SysMgr.h"
@@ -24,6 +25,8 @@ struct EventHandler {
 static constexpr EventHandler kEventMap[] = {
 	{ static_cast<uint16_t>(app::evt::CompositeActStartCfm), &sc_sys_mgr::state::event_CompositeActStartCfm },
 	{ static_cast<uint16_t>(app::evt::CompositeActStopCfm), &sc_sys_mgr::state::event_CompositeActStopCfm },
+	{ static_cast<uint16_t>(app::evt::DemoStartCfm), &sc_sys_mgr::state::event_DemoStartCfm },
+	{ static_cast<uint16_t>(app::evt::DemoStopCfm), &sc_sys_mgr::state::event_DemoStopCfm },
 	{ static_cast<uint16_t>(SysMgr::evt::Done), &sc_sys_mgr::state::event_Done },
 	{ static_cast<uint16_t>(SysMgr::evt::Failed), &sc_sys_mgr::state::event_Failed },
 	{ static_cast<uint16_t>(SysMgr::evt::IdleCntTimer), &sc_sys_mgr::state::event_IdleCntTimer },

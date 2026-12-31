@@ -32,6 +32,7 @@ class Active {
   Active& operator=(Active const&) = delete;
 
   Hsmn hsmn() const { return hsmn_; }
+  char const* name() const { return name_; }
 
   /**
    * @brief Enqueues at the tail of this active's queue.

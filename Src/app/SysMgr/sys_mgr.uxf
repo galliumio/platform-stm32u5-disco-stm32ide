@@ -5,7 +5,7 @@ fontsize=11
 fontfamily=SansSerif //possible: SansSerif,Serif,Monospaced
 
 // SysMgr: port of L4 System.uxf. Same start/stop stages.
-// starting1 / stopping1 start and stop CompositeAct and/or SimpleAct.
+// starting1 / stopping1 start and stop CompositeAct, SimpleAct, and/or Demo.
 // Stop walks stopping3, stopping2, then stopping1.
 // starting2, starting3, stopping3, and stopping2 are unused on U5 and pass through.
 // StopReq from starting and started goes root-&gt;stopping. RestartReq is accepted from stopped and started.
@@ -86,8 +86,7 @@ entry/ state_timer_.Start()
 exit/ state_timer_.Stop(), Recall()
 
 StateTimer/ Raise(Failed(TIMEOUT))
-SysMgrStopReq
-/ Defer()
+SysMgrStopReq/ Defer()
 
 
 valign=top
@@ -303,9 +302,11 @@ valign=top
 entry
 / if (ENABLE_COMPOSITE_ACT) SendReq(CompositeActStartReq, kCompositeAct)
   if (ENABLE_SIMPLE_ACT) SendReq(SimpleActStartReq, kSimpleAct)
+  if (ENABLE_DEMO_PING)
+    SendReq(DemoStartReq, kDemo1), SendReq(DemoStartReq, kDemo2)
   if (none sent) Raise(Next)
 
-CompositeActStartCfm, SimpleActStartCfm
+CompositeActStartCfm, SimpleActStartCfm, DemoStartCfm
 / if (!CheckCfm()) Raise(Failed(error))
   else if (all_received) Raise(Next)
 
@@ -395,18 +396,20 @@ style=wordwrap</panel_attributes>
     <id>UMLState</id>
     <coordinates>
       <x>1196</x>
-      <y>520</y>
+      <y>494</y>
       <w>663</w>
-      <h>182</h>
+      <h>221</h>
     </coordinates>
     <panel_attributes>stopping1
 --
 entry
 / if (ENABLE_COMPOSITE_ACT) SendReq(CompositeActStopReq, kCompositeAct)
   if (ENABLE_SIMPLE_ACT) SendReq(SimpleActStopReq, kSimpleAct)
+  if (ENABLE_DEMO_PING)
+    SendReq(DemoStopReq, kDemo1), SendReq(DemoStopReq, kDemo2)
   if (none sent) Raise(Done)
 
-CompositeActStopCfm, SimpleActStopCfm
+CompositeActStopCfm, SimpleActStopCfm, DemoStopCfm
 / if (!CheckCfm()) Raise(Failed(error))
   else if (all_received) Raise(Done)
 
@@ -418,7 +421,7 @@ valign=top
     <id>Relation</id>
     <coordinates>
       <x>1495</x>
-      <y>689</y>
+      <y>702</y>
       <w>39</w>
       <h>104</h>
     </coordinates>
@@ -429,7 +432,7 @@ valign=top
     <id>Text</id>
     <coordinates>
       <x>1456</x>
-      <y>728</y>
+      <y>741</y>
       <w>65</w>
       <h>26</h>
     </coordinates>
@@ -441,9 +444,9 @@ style=wordwrap</panel_attributes>
     <id>UMLState</id>
     <coordinates>
       <x>1196</x>
-      <y>767</y>
+      <y>780</y>
       <w>663</w>
-      <h>182</h>
+      <h>169</h>
     </coordinates>
     <panel_attributes>stopping2
 --
@@ -549,7 +552,7 @@ style=wordwrap</panel_attributes>
 entry/ GetIdleCnt(), idle_cnt_timer_.Start(200ms)
 exit/ idle_cnt_timer_.Stop()
 IdleCntTimer
-/ max_idle_cnt_ = GetIdleCnt() * scale_factor,
+/ max_idle_cnt_ = GetIdleCnt() * scale_factor
   Raise(Next)
 
 valign=top

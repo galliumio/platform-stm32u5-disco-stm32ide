@@ -6,50 +6,60 @@
 #define APP_DEMO_H
 
 #include "fw_active.h"
-#include "fw_timer.h"
+#include "fw_evt.h"
+#include "fw_scxml_adapter.h"
 
 #include "app_hsmn.h"
 #include "fw_def.h"
+#include "DemoModel.h"
+#include "demo_sm.h"
 
 #include <array>
-#include <cstdint>
 
-// Demo timer-band evt ids (not in demo_interface.h).
-namespace app {
+#undef ADD_EVT
+#define ADD_EVT(e_) e_,
 
-enum : uint16_t {
-  kDemoTimerEvtStart = fw::TimerEvtStart(kDemo),
-  PingPauseTimer,
-};
+#define DEMO_TIMER_EVT \
+  ADD_EVT(PingPauseTimer)
 
-}  // namespace app
+#define DEMO_PRIVATE_EVT \
+  ADD_EVT(Done) \
+  ADD_EVT(Failed) \
+  ADD_EVT(Kickoff)
 
 class Demo : public fw::Active {
  public:
+  // Timer and private evt ids for this chart.
+  class evt {
+   public:
+    enum : uint16_t {
+      kTimerEvtStart = fw::TimerEvtStart(app::kDemo),
+      DEMO_TIMER_EVT
+    };
+
+    enum : uint16_t {
+      kPrivateEvtStart = fw::PrivateEvtStart(app::kDemo),
+      DEMO_PRIVATE_EVT
+    };
+  };
+
   Demo(char const* name, fw::Hsmn hsmn, uint8_t fw_priority, fw::Hsmn peer_hsmn,
        bool kickoff_ping);
 
- protected:
-  void OnStart() override;
-  void Dispatch(fw::Evt* evt) override;
+  // Timer and private evt classes for this chart.
+  class Failed : public fw::ErrorEvt {
+   public:
+    Failed(fw::Error error, fw::Hsmn origin = fw::kHsmnUndef, fw::Reason reason = 0)
+        : ErrorEvt(evt::Failed, error, origin, reason) {}
+  };
 
  private:
-  void SetPingLed();
-  void ClearPingLed();
-  void PostPingReq();
-  void SendPingCfm(fw::Evt const* req);
+  DemoModel model_;
+  sc_demo machine_;
+  fw::ScxmlAdapter<sc_demo> adapter_;
 
   alignas(8) std::array<uint8_t, kDefaultStackBytes> stack_;
   std::array<fw::os::QueueRingWord, kDefaultQueueDepth> queue_mem_;
-
-  fw::Hsmn peer_hsmn_;
-  fw::Sequence next_ping_seq_{1};
-  // Tracks seq of the last DemoPingReq posted.
-  fw::Sequence pending_ping_seq_{0};
-  fw::Timer ping_pause_timer_;
-  bool kickoff_ping_;
-
-  static constexpr uint32_t kPingPauseMs = 500;
 };
 
 #endif  // APP_DEMO_H

@@ -40,6 +40,7 @@ class Model {
 
   Hsmn hsmn() const { return hsmn_; }
   Active* container() const { return container_; }
+  char const* name() const;
   Evt const* curr_evt() const { return curr_evt_; }
   void set_curr_evt(Evt* evt) { curr_evt_ = evt; }
 
