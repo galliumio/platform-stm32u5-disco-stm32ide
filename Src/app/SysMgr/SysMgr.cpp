@@ -354,16 +354,17 @@ void Machine::state_actions<Machine::state_started>::exit(Machine::data_model& m
 template <>
 void Machine::transition_actions<&Machine::state::event_IdleCntTimer,
                                  Machine::state_started>::run(Machine::data_model& m) {
+  SysMgrModel& user = m.user;
   uint32_t idle_cnt = GetIdleCnt();
-  if (idle_cnt > m.user.max_idle_cnt_) {
-    idle_cnt = m.user.max_idle_cnt_;
+  if (idle_cnt > user.max_idle_cnt_) {
+    idle_cnt = user.max_idle_cnt_;
   }
-  if (m.user.max_idle_cnt_ == 0U) {
-    m.user.cpu_util_percent_ = 0U;
+  if (user.max_idle_cnt_ == 0U) {
+    user.cpu_util_percent_ = 0U;
   } else {
-    m.user.cpu_util_percent_ = 100U - (idle_cnt * 100U / m.user.max_idle_cnt_);
+    user.cpu_util_percent_ = 100U - (idle_cnt * 100U / user.max_idle_cnt_);
   }
-  std::printf("[SysMgr] Utilization = %u\n", static_cast<unsigned>(m.user.cpu_util_percent_));
+  std::printf("[SysMgr] Utilization = %u\n", static_cast<unsigned>(user.cpu_util_percent_));
 }
 
 template <>
@@ -458,18 +459,19 @@ void Machine::transition_actions<&Machine::state::event_Done, Machine::state_sto
 template <>
 void Machine::transition_actions<&Machine::state::event_Failed, Machine::state_stopping,
                                  Machine::state_fault>::run(Machine::data_model& m) {
-  LogErrorEvt(m.user);
-  fw::ErrorEvt const& failed = ERROR_EVT_CAST(m.user.e());
-  if (IsInEvtRestartReq(m.user)) {
+  SysMgrModel& user = m.user;
+  LogErrorEvt(user);
+  fw::ErrorEvt const& failed = ERROR_EVT_CAST(user.e());
+  if (IsInEvtRestartReq(user)) {
     std::printf("[SysMgr] send %s\n", SysMgrEvtName(app::evt::SysMgrRestartCfm));
-    m.user.SendCfm(new app::SysMgrRestartCfm(failed.error(), failed.origin(), failed.reason()),
-                   m.user.in_evt_);
+    user.SendCfm(new app::SysMgrRestartCfm(failed.error(), failed.origin(), failed.reason()),
+                 user.in_evt_);
   } else {
-    if (m.user.in_evt_.in_use()) {
+    if (user.in_evt_.in_use()) {
       std::printf("[SysMgr] send %s\n", SysMgrEvtName(app::evt::SysMgrStopCfm));
     }
-    m.user.SendCfm(new app::SysMgrStopCfm(failed.error(), failed.origin(), failed.reason()),
-                   m.user.in_evt_);
+    user.SendCfm(new app::SysMgrStopCfm(failed.error(), failed.origin(), failed.reason()),
+                 user.in_evt_);
   }
 }
 
