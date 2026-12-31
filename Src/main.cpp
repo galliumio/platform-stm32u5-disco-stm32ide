@@ -34,6 +34,7 @@
 #if APP_ENABLE_COMPOSITE_ACT
 #include "CompositeAct.h"
 #endif
+#include "SysMgr.h"
 #include "app_hsmn.h"
 #include "fw.h"
 #include "fw_evt_pool.h"
@@ -78,6 +79,7 @@ static SimpleAct simple_act;
 #if APP_ENABLE_COMPOSITE_ACT
 static CompositeAct composite_act;
 #endif
+static SysMgr sys_mgr;
 /* USER CODE END PV */
 
 /* Private function prototypes -----------------------------------------------*/
@@ -163,6 +165,10 @@ int main(void)
     Error_Handler();
   }
 #endif
+  if (!sys_mgr.Start())
+  {
+    Error_Handler();
+  }
 #if APP_ENABLE_TEST_THREAD
   if (!TestThreadStart())
   {

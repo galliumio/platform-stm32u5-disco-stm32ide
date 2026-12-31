@@ -189,7 +189,7 @@ valign=top
       <h>55</h>
     </coordinates>
     <panel_attributes>SimpleActStartReq
-/ in_evt = req
+/ in_evt_ = req
 style=wordwrap</panel_attributes>
     <additional_attributes/>
   </element>
@@ -203,7 +203,7 @@ style=wordwrap</panel_attributes>
     </coordinates>
     <panel_attributes>Failed
 / SendCfm(SimpleActStopCfm(error),
-    in_evt)
+    in_evt_)
 style=wordwrap</panel_attributes>
     <additional_attributes/>
   </element>
@@ -217,7 +217,7 @@ style=wordwrap</panel_attributes>
     </coordinates>
     <panel_attributes>Done
 / SendCfm(SimpleActStopCfm(SUCCESS),
-    in_evt)
+    in_evt_)
 style=wordwrap</panel_attributes>
     <additional_attributes/>
   </element>
@@ -226,11 +226,11 @@ style=wordwrap</panel_attributes>
     <coordinates>
       <x>363</x>
       <y>649</y>
-      <w>374</w>
+      <w>396</w>
       <h>66</h>
     </coordinates>
     <panel_attributes>Done
-/ SendCfm(SimpleActStartCfm(SUCCESS), in_evt)
+/ SendCfm(SimpleActStartCfm(SUCCESS), in_evt_)
 style=wordwrap</panel_attributes>
     <additional_attributes/>
   </element>
@@ -239,25 +239,25 @@ style=wordwrap</panel_attributes>
     <coordinates>
       <x>605</x>
       <y>462</y>
-      <w>330</w>
+      <w>352</w>
       <h>66</h>
     </coordinates>
     <panel_attributes>Failed
-/ SendCfm(SimpleActStartCfm(error), in_evt)
+/ SendCfm(SimpleActStartCfm(error), in_evt_)
 style=wordwrap</panel_attributes>
     <additional_attributes/>
   </element>
   <element>
     <id>Text</id>
     <coordinates>
-      <x>913</x>
+      <x>902</x>
       <y>649</y>
       <w>396</w>
       <h>77</h>
     </coordinates>
     <panel_attributes>SimpleActStopReq
-/ SendCfm(SimpleActStartCfm(ABORTED), in_evt)
-  in_evt = req
+/ SendCfm(SimpleActStartCfm(ABORTED), in_evt_)
+  in_evt_ = req
 style=wordwrap</panel_attributes>
     <additional_attributes/>
   </element>
@@ -277,7 +277,7 @@ style=wordwrap</panel_attributes>
     <coordinates>
       <x>1199</x>
       <y>88</y>
-      <w>297</w>
+      <w>319</w>
       <h>154</h>
     </coordinates>
     <panel_attributes>fault

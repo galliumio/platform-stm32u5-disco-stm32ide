@@ -25,10 +25,9 @@
 #error Enable only one of DEMO_PING, SIMPLE_ACT, COMPOSITE_ACT (shared board LEDs).
 #endif
 
-// The harness worker drives the enabled start/stop actor.
+// The harness worker drives SysMgr.
 #ifndef APP_ENABLE_TEST_THREAD
-#define APP_ENABLE_TEST_THREAD \
-  ((APP_ENABLE_SIMPLE_ACT || APP_ENABLE_COMPOSITE_ACT) ? 1 : 0)
+#define APP_ENABLE_TEST_THREAD 1
 #endif
 
 #endif  // APP_CONFIG_H

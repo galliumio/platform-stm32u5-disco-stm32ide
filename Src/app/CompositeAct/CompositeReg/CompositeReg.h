@@ -28,9 +28,6 @@
 
 class CompositeReg : public fw::Region {
  public:
-  // Test timer period (milliseconds).
-  static constexpr uint32_t kTestTimerMs = 200U;
-
   // Timer and private evt ids for this chart.
   class evt {
    public:

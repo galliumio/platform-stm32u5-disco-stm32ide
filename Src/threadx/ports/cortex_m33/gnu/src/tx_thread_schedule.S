@@ -268,6 +268,11 @@ __tx_ts_wait:
     STR     r1, [r0]                                // Store it in the current pointer
     CBNZ    r1, __tx_ts_ready                       // If non-NULL, a new thread is ready!
 
+    // gallium - Count idle loops for SysMgr CPU util
+    PUSH    {r0-r3}
+    BL      IdleCntInc
+    POP     {r0-r3}
+
 #ifdef TX_LOW_POWER
     PUSH    {r0-r3}
     BL      tx_low_power_enter                      // Possibly enter low power mode

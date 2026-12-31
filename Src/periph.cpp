@@ -4,7 +4,27 @@
 
 #include "periph.h"
 
+#include "fw_os_port.h"
 #include "main.h"
+
+namespace {
+
+volatile uint32_t g_idle_cnt = 0;
+
+}  // namespace
+
+extern "C" void IdleCntInc() {
+  g_idle_cnt = g_idle_cnt + 1U;
+}
+
+uint32_t GetIdleCnt() {
+  fw::os::CritStat crit{};
+  fw::os::CritEntry(&crit);
+  uint32_t const cnt = g_idle_cnt;
+  g_idle_cnt = 0;
+  fw::os::CritExit(crit);
+  return cnt;
+}
 
 namespace app {
 

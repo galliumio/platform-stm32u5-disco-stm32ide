@@ -17,7 +17,7 @@ class Active;
 class CompositeRegModel : public fw::Model {
  public:
   // Correlates SendCfm to the active StartReq or StopReq.
-  fw::Evt in_evt;
+  fw::Evt in_evt_;
   fw::Timer test_timer_;
 
   CompositeRegModel(fw::Hsmn hsmn, fw::Active* container);

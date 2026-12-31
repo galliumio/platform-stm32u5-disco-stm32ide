@@ -1,0 +1,56 @@
+<scxml initial="root" name="sys_mgr" version="0.9" xmlns="http://www.w3.org/2005/07/scxml">
+    <!-- Default transition type is internal. Add 'type="external"' for external type. -->
+    <state id="root" initial="stopped">
+        <transition event="SysMgrStartReq"/>
+        <transition event="SysMgrRestartReq"/>
+        <transition event="SysMgrStopReq" target="stopping"/>
+        <state id="stopped">
+            <transition event="SysMgrStartReq" target="starting"/>
+            <transition event="SysMgrRestartReq" target="starting"/>
+            <transition event="SysMgrStopReq"/>
+        </state>
+        <state id="starting" initial="prestarting">
+            <transition event="Done" target="started"/>
+            <transition event="Failed" target="stopping"/>
+            <transition event="StateTimer"/>
+            <state id="prestarting">
+                <transition event="Next" target="starting1"/>
+                <transition event="IdleCntTimer"/>
+            </state>
+            <state id="starting1">
+                <transition event="Next" target="starting2"/>
+                <transition event="CompositeActStartCfm"/>
+                <transition event="SimpleActStartCfm"/>
+            </state>
+            <state id="starting2">
+                <transition event="Next" target="starting3"/>
+            </state>
+            <state id="starting3"/>
+        </state>
+        <state id="started">
+            <transition event="IdleCntTimer"/>
+            <transition event="SysMgrCpuUtilReq"/>
+            <transition event="SysMgrRestartReq" target="stopping"/>
+        </state>
+        <state id="stopping" initial="stopping3">
+            <transition event="Done" target="stopped"/>
+            <transition event="Done" target="starting"/>
+            <transition event="Failed" target="fault"/>
+            <transition event="StateTimer"/>
+            <transition event="SysMgrStopReq"/>
+            <state id="stopping3">
+                <transition event="Next" target="stopping2"/>
+            </state>
+            <state id="stopping2">
+                <transition event="Next" target="stopping1"/>
+            </state>
+            <state id="stopping1">
+                <transition event="CompositeActStopCfm"/>
+                <transition event="SimpleActStopCfm"/>
+            </state>
+        </state>
+        <state id="fault">
+            <transition event="SysMgrStopReq"/>
+        </state>
+    </state>
+</scxml>

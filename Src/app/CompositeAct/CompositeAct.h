@@ -45,8 +45,6 @@ class CompositeAct : public fw::Active {
 
   CompositeAct();
 
-  bool Start() { return Active::Start(); }
-
   // Timer and private evt classes for this chart.
   class Failed : public fw::ErrorEvt {
    public:

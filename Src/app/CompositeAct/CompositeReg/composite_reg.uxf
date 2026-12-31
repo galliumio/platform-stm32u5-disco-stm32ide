@@ -171,7 +171,7 @@ valign=top
       <h>55</h>
     </coordinates>
     <panel_attributes>CompositeRegStartReq
-/ in_evt = req
+/ in_evt_ = req
 style=wordwrap</panel_attributes>
     <additional_attributes/>
   </element>
@@ -185,7 +185,7 @@ style=wordwrap</panel_attributes>
     </coordinates>
     <panel_attributes>Failed
 / SendCfm(CompositeRegStopCfm(error),
-    in_evt)
+    in_evt_)
 style=wordwrap</panel_attributes>
     <additional_attributes/>
   </element>
@@ -199,7 +199,7 @@ style=wordwrap</panel_attributes>
     </coordinates>
     <panel_attributes>Done
 / SendCfm(CompositeRegStopCfm(SUCCESS),
-    in_evt)
+    in_evt_)
 style=wordwrap</panel_attributes>
     <additional_attributes/>
   </element>
@@ -208,11 +208,11 @@ style=wordwrap</panel_attributes>
     <coordinates>
       <x>374</x>
       <y>638</y>
-      <w>407</w>
+      <w>418</w>
       <h>66</h>
     </coordinates>
     <panel_attributes>Done
-/ SendCfm(CompositeRegStartCfm(SUCCESS), in_evt)
+/ SendCfm(CompositeRegStartCfm(SUCCESS), in_evt_)
 style=wordwrap</panel_attributes>
     <additional_attributes/>
   </element>
@@ -221,25 +221,25 @@ style=wordwrap</panel_attributes>
     <coordinates>
       <x>605</x>
       <y>440</y>
-      <w>363</w>
+      <w>374</w>
       <h>66</h>
     </coordinates>
     <panel_attributes>Failed
-/ SendCfm(CompositeRegStartCfm(error), in_evt)
+/ SendCfm(CompositeRegStartCfm(error), in_evt_)
 style=wordwrap</panel_attributes>
     <additional_attributes/>
   </element>
   <element>
     <id>Text</id>
     <coordinates>
-      <x>891</x>
+      <x>880</x>
       <y>638</y>
       <w>418</w>
       <h>77</h>
     </coordinates>
     <panel_attributes>CompositeRegStopReq
-/ SendCfm(CompositeRegStartCfm(ABORTED), in_evt)
-  in_evt = req
+/ SendCfm(CompositeRegStartCfm(ABORTED), in_evt_)
+  in_evt_ = req
 style=wordwrap</panel_attributes>
     <additional_attributes/>
   </element>
@@ -259,7 +259,7 @@ style=wordwrap</panel_attributes>
     <coordinates>
       <x>1210</x>
       <y>132</y>
-      <w>319</w>
+      <w>330</w>
       <h>121</h>
     </coordinates>
     <panel_attributes>fault

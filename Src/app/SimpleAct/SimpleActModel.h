@@ -17,7 +17,7 @@ class Active;
 class SimpleActModel : public fw::Model {
  public:
   // Correlates SendCfm to the active StartReq or StopReq.
-  fw::Evt in_evt;
+  fw::Evt in_evt_;
   fw::Timer test_timer_;
 
   SimpleActModel(fw::Hsmn hsmn, fw::Active* container);

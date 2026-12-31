@@ -5,6 +5,14 @@
 #ifndef PERIPH_H
 #define PERIPH_H
 
+#include <cstdint>
+
+/**
+ * @brief Returns the idle-loop count since the last call and clears it.
+ * @return Idle-loop count. Used by SysMgr CPU util.
+ */
+uint32_t GetIdleCnt();
+
 // Shared board peripherals (LED GPIO, GPDMA clocks, DMA channel budget notes).
 // Setup and Reset must run from one context (main today, System active later).
 namespace app {

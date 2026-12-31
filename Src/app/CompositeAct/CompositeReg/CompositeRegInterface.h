@@ -33,17 +33,22 @@ enum : fw::Reason {
 
 }  // namespace evt
 
+constexpr uint32_t kCompositeRegTestTimerMs = 200U;
+constexpr uint32_t kCompositeRegTimeoutMargin = 50U;
+
 // Interface evt classes for CompositeReg.
 class CompositeRegStartReq : public fw::Evt {
  public:
-  static constexpr uint32_t kTimeoutMs = 250U;
+  static constexpr uint32_t kTimeoutMs =
+      kCompositeRegTestTimerMs + kCompositeRegTimeoutMargin;
 
   CompositeRegStartReq() : Evt(evt::CompositeRegStartReq) {}
 };
 
 class CompositeRegStopReq : public fw::Evt {
  public:
-  static constexpr uint32_t kTimeoutMs = 250U;
+  static constexpr uint32_t kTimeoutMs =
+      kCompositeRegTestTimerMs + kCompositeRegTimeoutMargin;
 
   CompositeRegStopReq() : Evt(evt::CompositeRegStopReq) {}
 };

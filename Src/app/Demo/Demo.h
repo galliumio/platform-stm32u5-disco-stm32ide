@@ -29,8 +29,6 @@ class Demo : public fw::Active {
   Demo(char const* name, fw::Hsmn hsmn, uint8_t fw_priority, fw::Hsmn peer_hsmn,
        bool kickoff_ping);
 
-  bool Start() { return Active::Start(); }
-
  protected:
   void OnStart() override;
   void Dispatch(fw::Evt* evt) override;

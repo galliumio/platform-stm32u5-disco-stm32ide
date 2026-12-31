@@ -18,7 +18,8 @@ namespace app {
   ADD_HSM(kDemo, 2) \
   ADD_HSM(kSimpleAct, 1) \
   ADD_HSM(kCompositeAct, 1) \
-  ADD_HSM(kCompositeReg, 4)
+  ADD_HSM(kCompositeReg, 4) \
+  ADD_HSM(kSysMgr, 1)
 
 #define ALIAS_HSM \
   ADD_ALIAS(kDemo1, kDemo) \
@@ -45,6 +46,7 @@ static_assert(kHsmCount <= fw::kMaxHsmCount,
 // One kPrio* per resident Active thread (passed to fw::Active / ThreadStart).
 
 enum : uint8_t {
+  kPrioSysMgr = 37U,
   kPrioDemo1 = 38U,
   kPrioDemo2 = 39U,
   kPrioSimpleAct = 40U,

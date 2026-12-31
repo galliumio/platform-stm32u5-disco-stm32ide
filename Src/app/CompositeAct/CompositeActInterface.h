@@ -9,6 +9,8 @@
 #include "fw_def.h"
 #include "fw_evt.h"
 
+#include "CompositeRegInterface.h"
+
 namespace app {
 
 namespace evt {
@@ -33,19 +35,21 @@ enum : fw::Reason {
 
 }  // namespace evt
 
+constexpr uint32_t kCompositeActTimeoutMargin = 250U;
+
 // Interface evt classes for CompositeAct.
 class CompositeActStartReq : public fw::Evt {
  public:
-  // Must exceed CompositeRegStartReq::kTimeoutMs.
-  static constexpr uint32_t kTimeoutMs = 500U;
+  static constexpr uint32_t kTimeoutMs =
+      CompositeRegStartReq::kTimeoutMs + kCompositeActTimeoutMargin;
 
   CompositeActStartReq() : Evt(evt::CompositeActStartReq) {}
 };
 
 class CompositeActStopReq : public fw::Evt {
  public:
-  // Must exceed CompositeRegStopReq::kTimeoutMs.
-  static constexpr uint32_t kTimeoutMs = 500U;
+  static constexpr uint32_t kTimeoutMs =
+      CompositeRegStopReq::kTimeoutMs + kCompositeActTimeoutMargin;
 
   CompositeActStopReq() : Evt(evt::CompositeActStopReq) {}
 };

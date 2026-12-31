@@ -15,7 +15,6 @@
 #include "simple_act.h"
 
 #include <array>
-#include <cstdint>
 
 // When 1, starting::TestTimer raises Failed instead of Done.
 #ifndef SIMPLE_ACT_TEST_TIMER_RAISE_FAILED
@@ -34,9 +33,6 @@
 
 class SimpleAct : public fw::Active {
  public:
-  // Test timer period (milliseconds).
-  static constexpr uint32_t kTestTimerMs = 2000U;
-
   // Timer and private evt ids for this chart.
   class evt {
    public:
@@ -52,8 +48,6 @@ class SimpleAct : public fw::Active {
   };
 
   SimpleAct();
-
-  bool Start() { return Active::Start(); }
 
   // Timer and private evt classes for this chart.
   class Failed : public fw::ErrorEvt {

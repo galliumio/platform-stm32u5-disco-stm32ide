@@ -149,11 +149,11 @@ void Machine::transition_actions<&Machine::state::event_SimpleActStopReq, Machin
                                  Machine::state_stopping>::run(Machine::data_model& m) {
   LogEvt(m.user);
   // Printf only when a saved req is present.
-  if (m.user.in_evt.in_use()) {
+  if (m.user.in_evt_.in_use()) {
     std::printf("[SimpleAct] send %s (ABORTED)\n", SimpleActEvtName(app::evt::SimpleActStartCfm));
   }
-  m.user.SendCfm(new app::SimpleActStartCfm(fw::kErrorAborted), m.user.in_evt);
-  m.user.in_evt = m.user.e();
+  m.user.SendCfm(new app::SimpleActStartCfm(fw::kErrorAborted), m.user.in_evt_);
+  m.user.in_evt_ = m.user.e();
 }
 
 // =============================================================================
@@ -179,7 +179,7 @@ template <>
 void Machine::transition_actions<&Machine::state::event_SimpleActStartReq, Machine::state_stopped,
                                  Machine::state_starting>::run(Machine::data_model& m) {
   LogEvt(m.user);
-  m.user.in_evt = m.user.e();
+  m.user.in_evt_ = m.user.e();
 }
 
 // =============================================================================
@@ -188,9 +188,9 @@ void Machine::transition_actions<&Machine::state::event_SimpleActStartReq, Machi
 
 template <>
 void Machine::state_actions<Machine::state_starting>::enter(Machine::data_model& m) {
-  static_assert(app::SimpleActStartReq::kTimeoutMs > SimpleAct::kTestTimerMs);
+  static_assert(app::SimpleActStartReq::kTimeoutMs > app::kSimpleActTestTimerMs);
   std::printf("[SimpleAct] enter starting\n");
-  m.user.test_timer_.Start(SimpleAct::kTestTimerMs);
+  m.user.test_timer_.Start(app::kSimpleActTestTimerMs);
   GreenLedOn();
 }
 
@@ -218,10 +218,10 @@ template <>
 void Machine::transition_actions<&Machine::state::event_Done, Machine::state_starting,
                                  Machine::state_started>::run(Machine::data_model& m) {
   LogEvt(m.user);
-  if (m.user.in_evt.in_use()) {
+  if (m.user.in_evt_.in_use()) {
     std::printf("[SimpleAct] send %s (SUCCESS)\n", SimpleActEvtName(app::evt::SimpleActStartCfm));
   }
-  m.user.SendCfm(new app::SimpleActStartCfm(fw::kErrorSuccess), m.user.in_evt);
+  m.user.SendCfm(new app::SimpleActStartCfm(fw::kErrorSuccess), m.user.in_evt_);
 }
 
 template <>
@@ -229,11 +229,11 @@ void Machine::transition_actions<&Machine::state::event_Failed, Machine::state_s
                                  Machine::state_stopping>::run(Machine::data_model& m) {
   LogErrorEvt(m.user);
   fw::ErrorEvt const& failed = ERROR_EVT_CAST(m.user.e());
-  if (m.user.in_evt.in_use()) {
+  if (m.user.in_evt_.in_use()) {
     std::printf("[SimpleAct] send %s\n", SimpleActEvtName(app::evt::SimpleActStartCfm));
   }
   m.user.SendCfm(new app::SimpleActStartCfm(failed.error(), failed.origin(), failed.reason()),
-                  m.user.in_evt);
+                  m.user.in_evt_);
 }
 
 // =============================================================================
@@ -257,9 +257,9 @@ void Machine::state_actions<Machine::state_started>::exit(Machine::data_model&) 
 
 template <>
 void Machine::state_actions<Machine::state_stopping>::enter(Machine::data_model& m) {
-  static_assert(app::SimpleActStopReq::kTimeoutMs > SimpleAct::kTestTimerMs);
+  static_assert(app::SimpleActStopReq::kTimeoutMs > app::kSimpleActTestTimerMs);
   std::printf("[SimpleAct] enter stopping\n");
-  m.user.test_timer_.Start(SimpleAct::kTestTimerMs);
+  m.user.test_timer_.Start(app::kSimpleActTestTimerMs);
   GreenLedOn();
 }
 
@@ -292,10 +292,10 @@ template <>
 void Machine::transition_actions<&Machine::state::event_Done, Machine::state_stopping,
                                  Machine::state_stopped>::run(Machine::data_model& m) {
   LogEvt(m.user);
-  if (m.user.in_evt.in_use()) {
+  if (m.user.in_evt_.in_use()) {
     std::printf("[SimpleAct] send %s (SUCCESS)\n", SimpleActEvtName(app::evt::SimpleActStopCfm));
   }
-  m.user.SendCfm(new app::SimpleActStopCfm(fw::kErrorSuccess), m.user.in_evt);
+  m.user.SendCfm(new app::SimpleActStopCfm(fw::kErrorSuccess), m.user.in_evt_);
 }
 
 template <>
@@ -303,11 +303,11 @@ void Machine::transition_actions<&Machine::state::event_Failed, Machine::state_s
                                  Machine::state_fault>::run(Machine::data_model& m) {
   LogErrorEvt(m.user);
   fw::ErrorEvt const& failed = ERROR_EVT_CAST(m.user.e());
-  if (m.user.in_evt.in_use()) {
+  if (m.user.in_evt_.in_use()) {
     std::printf("[SimpleAct] send %s\n", SimpleActEvtName(app::evt::SimpleActStopCfm));
   }
   m.user.SendCfm(new app::SimpleActStopCfm(failed.error(), failed.origin(), failed.reason()),
-                  m.user.in_evt);
+                  m.user.in_evt_);
 }
 
 // =============================================================================

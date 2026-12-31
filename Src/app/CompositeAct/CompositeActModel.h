@@ -25,7 +25,7 @@ class CompositeActModel : public fw::Model {
   static constexpr std::size_t kRegionCount = app::kCompositeRegCount;
 
   // Correlates SendCfm to the active StartReq or StopReq.
-  fw::Evt in_evt;
+  fw::Evt in_evt_;
   fw::Timer state_timer_;
   // Contained regions. Slot i has hsmn app::kCompositeReg + i.
   std::array<CompositeReg, kRegionCount> regions_;

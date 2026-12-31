@@ -146,12 +146,12 @@ template <>
 void Machine::transition_actions<&Machine::state::event_CompositeActStopReq, Machine::state_root,
                                  Machine::state_stopping>::run(Machine::data_model& m) {
   LogEvt(m.user);
-  if (m.user.in_evt.in_use()) {
+  if (m.user.in_evt_.in_use()) {
     std::printf("[CompositeAct] send %s (ABORTED)\n",
                 CompositeActEvtName(app::evt::CompositeActStartCfm));
   }
-  m.user.SendCfm(new app::CompositeActStartCfm(fw::kErrorAborted), m.user.in_evt);
-  m.user.in_evt = m.user.e();
+  m.user.SendCfm(new app::CompositeActStartCfm(fw::kErrorAborted), m.user.in_evt_);
+  m.user.in_evt_ = m.user.e();
 }
 
 // =============================================================================
@@ -177,7 +177,7 @@ void Machine::transition_actions<&Machine::state::event_CompositeActStartReq,
                                  Machine::state_stopped,
                                  Machine::state_starting>::run(Machine::data_model& m) {
   LogEvt(m.user);
-  m.user.in_evt = m.user.e();
+  m.user.in_evt_ = m.user.e();
 }
 
 // =============================================================================
@@ -226,11 +226,11 @@ template <>
 void Machine::transition_actions<&Machine::state::event_Done, Machine::state_starting,
                                  Machine::state_started>::run(Machine::data_model& m) {
   LogEvt(m.user);
-  if (m.user.in_evt.in_use()) {
+  if (m.user.in_evt_.in_use()) {
     std::printf("[CompositeAct] send %s (SUCCESS)\n",
                 CompositeActEvtName(app::evt::CompositeActStartCfm));
   }
-  m.user.SendCfm(new app::CompositeActStartCfm(fw::kErrorSuccess), m.user.in_evt);
+  m.user.SendCfm(new app::CompositeActStartCfm(fw::kErrorSuccess), m.user.in_evt_);
 }
 
 template <>
@@ -238,11 +238,11 @@ void Machine::transition_actions<&Machine::state::event_Failed, Machine::state_s
                                  Machine::state_stopping>::run(Machine::data_model& m) {
   LogErrorEvt(m.user);
   fw::ErrorEvt const& failed = ERROR_EVT_CAST(m.user.e());
-  if (m.user.in_evt.in_use()) {
+  if (m.user.in_evt_.in_use()) {
     std::printf("[CompositeAct] send %s\n", CompositeActEvtName(app::evt::CompositeActStartCfm));
   }
   m.user.SendCfm(new app::CompositeActStartCfm(failed.error(), failed.origin(), failed.reason()),
-                  m.user.in_evt);
+                  m.user.in_evt_);
 }
 
 // =============================================================================
@@ -316,11 +316,11 @@ template <>
 void Machine::transition_actions<&Machine::state::event_Done, Machine::state_stopping,
                                  Machine::state_stopped>::run(Machine::data_model& m) {
   LogEvt(m.user);
-  if (m.user.in_evt.in_use()) {
+  if (m.user.in_evt_.in_use()) {
     std::printf("[CompositeAct] send %s (SUCCESS)\n",
                 CompositeActEvtName(app::evt::CompositeActStopCfm));
   }
-  m.user.SendCfm(new app::CompositeActStopCfm(fw::kErrorSuccess), m.user.in_evt);
+  m.user.SendCfm(new app::CompositeActStopCfm(fw::kErrorSuccess), m.user.in_evt_);
 }
 
 template <>
@@ -328,12 +328,12 @@ void Machine::transition_actions<&Machine::state::event_Failed, Machine::state_s
                                  Machine::state_fault>::run(Machine::data_model& m) {
   LogErrorEvt(m.user);
   fw::ErrorEvt const& failed = ERROR_EVT_CAST(m.user.e());
-  if (m.user.in_evt.in_use()) {
+  if (m.user.in_evt_.in_use()) {
     std::printf("[CompositeAct] send %s\n",
                 CompositeActEvtName(app::evt::CompositeActStopCfm));
   }
   m.user.SendCfm(new app::CompositeActStopCfm(failed.error(), failed.origin(), failed.reason()),
-                  m.user.in_evt);
+                  m.user.in_evt_);
 }
 
 // =============================================================================

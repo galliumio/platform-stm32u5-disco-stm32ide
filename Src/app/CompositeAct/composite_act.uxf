@@ -184,7 +184,7 @@ valign=top
       <h>55</h>
     </coordinates>
     <panel_attributes>CompositeActStartReq
-/ in_evt = req
+/ in_evt_ = req
 style=wordwrap</panel_attributes>
     <additional_attributes/>
   </element>
@@ -198,7 +198,7 @@ style=wordwrap</panel_attributes>
     </coordinates>
     <panel_attributes>Failed
 / SendCfm(CompositeActStopCfm(error),
-    in_evt)
+    in_evt_)
 style=wordwrap</panel_attributes>
     <additional_attributes/>
   </element>
@@ -212,7 +212,7 @@ style=wordwrap</panel_attributes>
     </coordinates>
     <panel_attributes>Done
 / SendCfm(CompositeActStopCfm(SUCCESS),
-    in_evt)
+    in_evt_)
 style=wordwrap</panel_attributes>
     <additional_attributes/>
   </element>
@@ -221,38 +221,38 @@ style=wordwrap</panel_attributes>
     <coordinates>
       <x>418</x>
       <y>649</y>
-      <w>396</w>
+      <w>407</w>
       <h>66</h>
     </coordinates>
     <panel_attributes>Done
-/ SendCfm(CompositeActStartCfm(SUCCESS), in_evt)
+/ SendCfm(CompositeActStartCfm(SUCCESS), in_evt_)
 style=wordwrap</panel_attributes>
     <additional_attributes/>
   </element>
   <element>
     <id>Text</id>
     <coordinates>
-      <x>671</x>
+      <x>660</x>
       <y>440</y>
-      <w>352</w>
+      <w>363</w>
       <h>66</h>
     </coordinates>
     <panel_attributes>Failed
-/ SendCfm(CompositeActStartCfm(error), in_evt)
+/ SendCfm(CompositeActStartCfm(error), in_evt_)
 style=wordwrap</panel_attributes>
     <additional_attributes/>
   </element>
   <element>
     <id>Text</id>
     <coordinates>
-      <x>957</x>
+      <x>946</x>
       <y>638</y>
-      <w>407</w>
+      <w>418</w>
       <h>77</h>
     </coordinates>
     <panel_attributes>CompositeActStopReq
-/ SendCfm(CompositeActStartCfm(ABORTED), in_evt)
-  in_evt = req
+/ SendCfm(CompositeActStartCfm(ABORTED), in_evt_)
+  in_evt_ = req
 style=wordwrap</panel_attributes>
     <additional_attributes/>
   </element>

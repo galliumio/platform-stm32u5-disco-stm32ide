@@ -53,15 +53,15 @@ class Active {
    */
   void Add(Region* reg);
 
- protected:
-  Active(char const* name, Hsmn hsmn, uint8_t fw_priority, Span<uint8_t> stack,
-         Span<os::QueueRingWord> queue_mem);
-
   /**
    * @brief Creates the port queue, starts the thread, and registers Fw::Add.
    * @return False when create or start fails.
    */
   bool Start();
+
+ protected:
+  Active(char const* name, Hsmn hsmn, uint8_t fw_priority, Span<uint8_t> stack,
+         Span<os::QueueRingWord> queue_mem);
 
   // Runs the thread loop (receives, dispatches, GC).
   void Run();

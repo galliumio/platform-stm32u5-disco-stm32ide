@@ -1,42 +1,27 @@
 /*******************************************************************************
  * Copyright (c) 2026 Lawrence Lo. MIT License — see repository LICENSE.
  *
- * Temporary harness: posts Start/Stop only; does not receive Cfms. Sleep times are
- * hardcoded for bring-up (not Req::kTimeoutMs). A test active will drive this later.
+ * Temporary harness: posts SysMgr Start/Stop only; does not receive Cfms.
+ * Sleep times are hardcoded for bring-up (not Req::kTimeoutMs). A test active
+ * will drive this later.
  ******************************************************************************/
 
 #include "test_thread.h"
 
-#include "app_config.h"
 #include "app_hsmn.h"
 #include "fw.h"
 #include "fw_os_port.h"
 #include "fw_evt_pool.h"
 #include "fw_span.h"
-
-#if APP_ENABLE_COMPOSITE_ACT
-#include "CompositeAct.h"
-#include "CompositeActInterface.h"
-#elif APP_ENABLE_SIMPLE_ACT
-#include "SimpleAct.h"
-#include "SimpleActInterface.h"
-#endif
+#include "SysMgrInterface.h"
 
 #include <array>
 #include <cstdio>
 
 namespace {
 
-#if APP_ENABLE_COMPOSITE_ACT
-constexpr fw::Hsmn kTargetHsmn = app::kCompositeAct;
-constexpr uint32_t kTestWaitMs = 1000U;
-#elif APP_ENABLE_SIMPLE_ACT
-constexpr fw::Hsmn kTargetHsmn = app::kSimpleAct;
-constexpr uint32_t kTestWaitMs = SimpleAct::kTestTimerMs;
-#else
-#error test_thread requires APP_ENABLE_COMPOSITE_ACT or APP_ENABLE_SIMPLE_ACT
-#endif
-
+constexpr fw::Hsmn kTargetHsmn = app::kSysMgr;
+constexpr uint32_t kTestWaitMs = app::SysMgrStartReq::kTimeoutMs;
 constexpr uint32_t kBootDelayMs = 200U;
 constexpr uint32_t kWaitAfterStartMs = 2U * kTestWaitMs;
 constexpr uint32_t kSecondStopGapMs = 1000U;
@@ -53,23 +38,13 @@ void PostReq(fw::Evt* evt) {
 }
 
 void PostStartReq() {
-#if APP_ENABLE_COMPOSITE_ACT
-  std::printf("** test thread: post CompositeActStartReq **\n");
-  PostReq(new app::CompositeActStartReq());
-#else
-  std::printf("** test thread: post SimpleActStartReq **\n");
-  PostReq(new app::SimpleActStartReq());
-#endif
+  std::printf("** test thread: post SysMgrStartReq **\n");
+  PostReq(new app::SysMgrStartReq());
 }
 
 void PostStopReq() {
-#if APP_ENABLE_COMPOSITE_ACT
-  std::printf("** test thread: post CompositeActStopReq **\n");
-  PostReq(new app::CompositeActStopReq());
-#else
-  std::printf("** test thread: post SimpleActStopReq **\n");
-  PostReq(new app::SimpleActStopReq());
-#endif
+  std::printf("** test thread: post SysMgrStopReq **\n");
+  PostReq(new app::SysMgrStopReq());
 }
 
 void TestThreadEntry(void* /*arg*/) {

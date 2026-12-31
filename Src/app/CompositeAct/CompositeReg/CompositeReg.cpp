@@ -139,12 +139,12 @@ template <>
 void Machine::transition_actions<&Machine::state::event_CompositeRegStopReq, Machine::state_root,
                                  Machine::state_stopping>::run(Machine::data_model& m) {
   LogEvt(m.user);
-  if (m.user.in_evt.in_use()) {
+  if (m.user.in_evt_.in_use()) {
     std::printf("[CompositeReg %u] send %s (ABORTED)\n", static_cast<unsigned>(m.user.hsmn()),
                 app::CompositeRegEvtName(app::evt::CompositeRegStartCfm));
   }
-  m.user.SendCfm(new app::CompositeRegStartCfm(fw::kErrorAborted), m.user.in_evt);
-  m.user.in_evt = m.user.e();
+  m.user.SendCfm(new app::CompositeRegStartCfm(fw::kErrorAborted), m.user.in_evt_);
+  m.user.in_evt_ = m.user.e();
 }
 
 // =============================================================================
@@ -172,7 +172,7 @@ void Machine::transition_actions<&Machine::state::event_CompositeRegStartReq,
                                  Machine::state_stopped,
                                  Machine::state_starting>::run(Machine::data_model& m) {
   LogEvt(m.user);
-  m.user.in_evt = m.user.e();
+  m.user.in_evt_ = m.user.e();
 }
 
 // =============================================================================
@@ -181,9 +181,9 @@ void Machine::transition_actions<&Machine::state::event_CompositeRegStartReq,
 
 template <>
 void Machine::state_actions<Machine::state_starting>::enter(Machine::data_model& m) {
-  static_assert(app::CompositeRegStartReq::kTimeoutMs > CompositeReg::kTestTimerMs);
+  static_assert(app::CompositeRegStartReq::kTimeoutMs > app::kCompositeRegTestTimerMs);
   std::printf("[CompositeReg %u] enter starting\n", static_cast<unsigned>(m.user.hsmn()));
-  m.user.test_timer_.Start(CompositeReg::kTestTimerMs);
+  m.user.test_timer_.Start(app::kCompositeRegTestTimerMs);
 }
 
 template <>
@@ -204,11 +204,11 @@ template <>
 void Machine::transition_actions<&Machine::state::event_Done, Machine::state_starting,
                                  Machine::state_started>::run(Machine::data_model& m) {
   LogEvt(m.user);
-  if (m.user.in_evt.in_use()) {
+  if (m.user.in_evt_.in_use()) {
     std::printf("[CompositeReg %u] send %s (SUCCESS)\n", static_cast<unsigned>(m.user.hsmn()),
                 app::CompositeRegEvtName(app::evt::CompositeRegStartCfm));
   }
-  m.user.SendCfm(new app::CompositeRegStartCfm(fw::kErrorSuccess), m.user.in_evt);
+  m.user.SendCfm(new app::CompositeRegStartCfm(fw::kErrorSuccess), m.user.in_evt_);
 }
 
 template <>
@@ -216,12 +216,12 @@ void Machine::transition_actions<&Machine::state::event_Failed, Machine::state_s
                                  Machine::state_stopping>::run(Machine::data_model& m) {
   LogErrorEvt(m.user);
   fw::ErrorEvt const& failed = ERROR_EVT_CAST(m.user.e());
-  if (m.user.in_evt.in_use()) {
+  if (m.user.in_evt_.in_use()) {
     std::printf("[CompositeReg %u] send %s\n", static_cast<unsigned>(m.user.hsmn()),
                 app::CompositeRegEvtName(app::evt::CompositeRegStartCfm));
   }
   m.user.SendCfm(new app::CompositeRegStartCfm(failed.error(), failed.origin(), failed.reason()),
-                  m.user.in_evt);
+                  m.user.in_evt_);
 }
 
 // =============================================================================
@@ -239,9 +239,9 @@ void Machine::state_actions<Machine::state_started>::enter(Machine::data_model& 
 
 template <>
 void Machine::state_actions<Machine::state_stopping>::enter(Machine::data_model& m) {
-  static_assert(app::CompositeRegStopReq::kTimeoutMs > CompositeReg::kTestTimerMs);
+  static_assert(app::CompositeRegStopReq::kTimeoutMs > app::kCompositeRegTestTimerMs);
   std::printf("[CompositeReg %u] enter stopping\n", static_cast<unsigned>(m.user.hsmn()));
-  m.user.test_timer_.Start(CompositeReg::kTestTimerMs);
+  m.user.test_timer_.Start(app::kCompositeRegTestTimerMs);
 }
 
 template <>
@@ -272,11 +272,11 @@ template <>
 void Machine::transition_actions<&Machine::state::event_Done, Machine::state_stopping,
                                  Machine::state_stopped>::run(Machine::data_model& m) {
   LogEvt(m.user);
-  if (m.user.in_evt.in_use()) {
+  if (m.user.in_evt_.in_use()) {
     std::printf("[CompositeReg %u] send %s (SUCCESS)\n", static_cast<unsigned>(m.user.hsmn()),
                 app::CompositeRegEvtName(app::evt::CompositeRegStopCfm));
   }
-  m.user.SendCfm(new app::CompositeRegStopCfm(fw::kErrorSuccess), m.user.in_evt);
+  m.user.SendCfm(new app::CompositeRegStopCfm(fw::kErrorSuccess), m.user.in_evt_);
 }
 
 template <>
@@ -284,12 +284,12 @@ void Machine::transition_actions<&Machine::state::event_Failed, Machine::state_s
                                  Machine::state_fault>::run(Machine::data_model& m) {
   LogErrorEvt(m.user);
   fw::ErrorEvt const& failed = ERROR_EVT_CAST(m.user.e());
-  if (m.user.in_evt.in_use()) {
+  if (m.user.in_evt_.in_use()) {
     std::printf("[CompositeReg %u] send %s\n", static_cast<unsigned>(m.user.hsmn()),
                 app::CompositeRegEvtName(app::evt::CompositeRegStopCfm));
   }
   m.user.SendCfm(new app::CompositeRegStopCfm(failed.error(), failed.origin(), failed.reason()),
-                  m.user.in_evt);
+                  m.user.in_evt_);
 }
 
 // =============================================================================

@@ -38,7 +38,7 @@ class ScxmlAdapter : public IScxmlAdapter {
 
   /**
    * @brief Stores statechart Model, machine, and type_to_handler callback.
-   * @param model Statechart Model with in_evt and timers.
+   * @param model Statechart Model with in_evt_ and timers.
    * @param machine scxmlcc machine instance.
    * @param type_to_handler Maps packed evt type to statechart event token.
    */
