@@ -78,7 +78,7 @@ StateTimer / Raise(Failed(TIMEOUT))
 CompositeActStopReq / Defer()
 CompositeRegStopCfm
 / if (!CheckCfm()) Raise(Failed(error))
-  else if (allReceived) Raise(Done)
+  else if (all_received) Raise(Done)
 
 valign=top
 </panel_attributes>
@@ -103,7 +103,7 @@ exit/ state_timer_.Stop(), GreenLedOff()
 StateTimer / Raise(Failed(TIMEOUT))
 CompositeRegStartCfm
 / if (!CheckCfm()) Raise(Failed(error))
-  else if (allReceived) Raise(Done)
+  else if (all_received) Raise(Done)
 
 valign=top
 </panel_attributes>

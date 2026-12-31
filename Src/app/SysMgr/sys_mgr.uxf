@@ -307,7 +307,7 @@ entry
 
 CompositeActStartCfm, SimpleActStartCfm
 / if (!CheckCfm()) Raise(Failed(error))
-  else if (allReceived) Raise(Next)
+  else if (all_received) Raise(Next)
 
 valign=top
 </panel_attributes>
@@ -408,7 +408,7 @@ entry
 
 CompositeActStopCfm, SimpleActStopCfm
 / if (!CheckCfm()) Raise(Failed(error))
-  else if (allReceived) Raise(Done)
+  else if (all_received) Raise(Done)
 
 valign=top
 </panel_attributes>
