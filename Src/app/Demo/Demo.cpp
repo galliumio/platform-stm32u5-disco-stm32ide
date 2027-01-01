@@ -74,6 +74,7 @@ void SetPingLed(DemoModel const& model) {
   } else {
     HAL_GPIO_WritePin(LED2_GPIO_Port, LED2_Pin, GPIO_PIN_RESET);
   }
+  std::printf("[%s] ping LED on\n", model.name());
 }
 
 void ClearPingLed(DemoModel const& model) {
@@ -82,6 +83,7 @@ void ClearPingLed(DemoModel const& model) {
   } else {
     HAL_GPIO_WritePin(LED2_GPIO_Port, LED2_Pin, GPIO_PIN_SET);
   }
+  std::printf("[%s] ping LED off\n", model.name());
 }
 
 void LogEvt(DemoModel const& model) {
@@ -275,7 +277,6 @@ void Machine::state_actions<Machine::state_waiting_cfm>::enter(Machine::data_mod
 
 template <>
 void Machine::state_actions<Machine::state_waiting_cfm>::exit(Machine::data_model& m) {
-  std::printf("[%s] exit waiting_cfm (LED off)\n", m.user.name());
   ClearPingLed(m.user);
 }
 
