@@ -27,7 +27,8 @@ static constexpr EventHandler kEventMap[] = {
 	{ static_cast<uint16_t>(Demo::evt::Done), &sc_demo::state::event_Done },
 	{ static_cast<uint16_t>(Demo::evt::Failed), &sc_demo::state::event_Failed },
 	{ static_cast<uint16_t>(Demo::evt::Kickoff), &sc_demo::state::event_Kickoff },
-	{ static_cast<uint16_t>(Demo::evt::PingPauseTimer), &sc_demo::state::event_PingPauseTimer }
+	{ static_cast<uint16_t>(Demo::evt::PingPauseTimer), &sc_demo::state::event_PingPauseTimer },
+	{ static_cast<uint16_t>(Demo::evt::Wait), &sc_demo::state::event_Wait }
 };
 
 inline sc_demo::event type_to_handler(uint16_t type) {

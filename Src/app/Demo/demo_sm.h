@@ -28,6 +28,7 @@ class sc_demo
 		virtual state* event_Failed(sc_demo&) { return 0; }
 		virtual state* event_Kickoff(sc_demo&) { return 0; }
 		virtual state* event_PingPauseTimer(sc_demo&) { return 0; }
+		virtual state* event_Wait(sc_demo&) { return 0; }
 		virtual state* unconditional(sc_demo&) { return 0; }
 		virtual state* initial(sc_demo&) { return 0; }
 
@@ -163,15 +164,20 @@ class sc_demo
 
 	struct state_started : public composite<state_started, state_root>
 	{
-		state* initial(sc_demo &sc) { return transition<&state::initial, state_started, state_waiting_req, internal>()(this, sc); }
+		state* initial(sc_demo &sc) { return transition<&state::initial, state_started, state_started_init, internal>()(this, sc); }
 		state* event_DemoStopReq(sc_demo &sc) { state* s; return (s = transition<&state::event_DemoStopReq, state_started, state_stopped, internal>()(this, sc)) || (s = parent_t::event_DemoStopReq(sc)), s; }
 		state* event_Failed(sc_demo &sc) { state* s; return (s = transition<&state::event_Failed, state_started, state_fault, internal>()(this, sc)) || (s = parent_t::event_Failed(sc)), s; }
+	};
+
+	struct state_started_init : public composite<state_started_init, state_started>
+	{
+		state* event_Kickoff(sc_demo &sc) { state* s; return (s = transition<&state::event_Kickoff, state_started_init, state_waiting_cfm, internal>()(this, sc)) || (s = parent_t::event_Kickoff(sc)), s; }
+		state* event_Wait(sc_demo &sc) { state* s; return (s = transition<&state::event_Wait, state_started_init, state_waiting_req, internal>()(this, sc)) || (s = parent_t::event_Wait(sc)), s; }
 	};
 
 	struct state_waiting_req : public composite<state_waiting_req, state_started>
 	{
 		state* event_DemoPingReq(sc_demo &sc) { state* s; return (s = transition<&state::event_DemoPingReq, state_waiting_req, state_pausing, internal>()(this, sc)) || (s = parent_t::event_DemoPingReq(sc)), s; }
-		state* event_Kickoff(sc_demo &sc) { state* s; return (s = transition<&state::event_Kickoff, state_waiting_req, state_waiting_cfm, internal>()(this, sc)) || (s = parent_t::event_Kickoff(sc)), s; }
 	};
 
 	struct state_pausing : public composite<state_pausing, state_started>

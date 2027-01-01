@@ -165,16 +165,12 @@ void Machine::transition_actions<&Machine::state::event_DemoStartReq, Machine::s
 
 template <>
 void Machine::transition_actions<&Machine::state::initial, Machine::state_started,
-                                 Machine::state_waiting_req>::run(Machine::data_model&) {
+                                 Machine::state_started_init>::run(Machine::data_model&) {
 }
 
 template <>
 void Machine::state_actions<Machine::state_started>::enter(Machine::data_model& m) {
-  DemoModel& user = m.user;
-  std::printf("[%s] enter started\n", user.name());
-  if (user.kickoff_ping_) {
-    user.Raise(new fw::Evt(Demo::evt::Kickoff));
-  }
+  std::printf("[%s] enter started\n", m.user.name());
 }
 
 template <>
@@ -198,19 +194,40 @@ void Machine::transition_actions<&Machine::state::event_Failed, Machine::state_s
 }
 
 // =============================================================================
+// started_init
+// =============================================================================
+
+template <>
+void Machine::state_actions<Machine::state_started_init>::enter(Machine::data_model& m) {
+  DemoModel& user = m.user;
+  std::printf("[%s] enter started_init\n", user.name());
+  if (user.kickoff_ping_) {
+    user.Raise(new fw::Evt(Demo::evt::Kickoff));
+  } else {
+    user.Raise(new fw::Evt(Demo::evt::Wait));
+  }
+}
+
+template <>
+void Machine::transition_actions<&Machine::state::event_Kickoff, Machine::state_started_init,
+                                 Machine::state_waiting_cfm>::run(Machine::data_model& m) {
+  LogEvt(m.user);
+  SetPingLed(m.user);
+}
+
+template <>
+void Machine::transition_actions<&Machine::state::event_Wait, Machine::state_started_init,
+                                 Machine::state_waiting_req>::run(Machine::data_model& m) {
+  LogEvt(m.user);
+}
+
+// =============================================================================
 // waiting_req
 // =============================================================================
 
 template <>
 void Machine::state_actions<Machine::state_waiting_req>::enter(Machine::data_model& m) {
   std::printf("[%s] enter waiting_req\n", m.user.name());
-}
-
-template <>
-void Machine::transition_actions<&Machine::state::event_Kickoff, Machine::state_waiting_req,
-                                 Machine::state_waiting_cfm>::run(Machine::data_model& m) {
-  LogEvt(m.user);
-  SetPingLed(m.user);
 }
 
 template <>

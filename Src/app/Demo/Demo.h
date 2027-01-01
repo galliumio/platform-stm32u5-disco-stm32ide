@@ -25,7 +25,8 @@
 #define DEMO_PRIVATE_EVT \
   ADD_EVT(Done) \
   ADD_EVT(Failed) \
-  ADD_EVT(Kickoff)
+  ADD_EVT(Kickoff) \
+  ADD_EVT(Wait)
 
 class Demo : public fw::Active {
  public:

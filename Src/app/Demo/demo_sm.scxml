@@ -8,11 +8,14 @@
             <transition event="DemoStartReq" target="started"/>
             <transition event="DemoStopReq"/>
         </state>
-        <state id="started" initial="waiting_req">
+        <state id="started" initial="started_init">
             <transition event="DemoStopReq" target="stopped"/>
             <transition event="Failed" target="fault"/>
-            <state id="waiting_req">
+            <state id="started_init">
                 <transition event="Kickoff" target="waiting_cfm"/>
+                <transition event="Wait" target="waiting_req"/>
+            </state>
+            <state id="waiting_req">
                 <transition event="DemoPingReq" target="pausing"/>
             </state>
             <state id="pausing">

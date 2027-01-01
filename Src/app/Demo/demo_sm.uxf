@@ -6,6 +6,7 @@ fontfamily=SansSerif //possible: SansSerif,Serif,Monospaced
 
 // Demo: SysMgr StartReq/StopReq + Demo1&lt;-&gt;Demo2 ping in started.
 // Top level under root: stopped, started, fault (no starting/stopping).
+// started_init: routing leaf — entry Raise(Kickoff|Wait); no externals handled there.
 // Lifecycle Cfm replies use the incoming req (no in_evt_).
 // Chart stem is demo_sm so generated demo_sm.h does not collide with Demo.h on Windows.
 
@@ -13,14 +14,14 @@ fontfamily=SansSerif //possible: SansSerif,Serif,Monospaced
 // Welcome to UMLet!
 //////////////////////////////////////////////////////////////////////////////////////////////
 </help_text>
-  <zoom_level>8</zoom_level>
+  <zoom_level>11</zoom_level>
   <element>
     <id>UMLState</id>
     <coordinates>
-      <x>200</x>
-      <y>184</y>
-      <w>1384</w>
-      <h>728</h>
+      <x>0</x>
+      <y>0</y>
+      <w>1870</w>
+      <h>924</h>
     </coordinates>
     <panel_attributes>Demo::root
 --
@@ -33,10 +34,10 @@ valign=top
   <element>
     <id>UMLState</id>
     <coordinates>
-      <x>712</x>
-      <y>256</y>
-      <w>312</w>
-      <h>88</h>
+      <x>704</x>
+      <y>99</y>
+      <w>429</w>
+      <h>121</h>
     </coordinates>
     <panel_attributes>stopped
 --
@@ -50,14 +51,13 @@ valign=top
   <element>
     <id>UMLState</id>
     <coordinates>
-      <x>240</x>
-      <y>448</y>
-      <w>1288</w>
-      <h>416</h>
+      <x>55</x>
+      <y>363</y>
+      <w>1760</w>
+      <h>517</h>
     </coordinates>
     <panel_attributes>started
 --
-entry/ if (kickoff_ping_) Raise(Kickoff)
 exit/ ClearPingLed()
 
 valign=top
@@ -67,10 +67,10 @@ valign=top
   <element>
     <id>UMLState</id>
     <coordinates>
-      <x>288</x>
-      <y>608</y>
-      <w>240</w>
-      <h>120</h>
+      <x>121</x>
+      <y>583</y>
+      <w>330</w>
+      <h>165</h>
     </coordinates>
     <panel_attributes>waiting_req
 --
@@ -82,10 +82,10 @@ valign=top
   <element>
     <id>UMLState</id>
     <coordinates>
-      <x>736</x>
-      <y>608</y>
-      <w>272</w>
-      <h>136</h>
+      <x>737</x>
+      <y>583</y>
+      <w>374</w>
+      <h>176</h>
     </coordinates>
     <panel_attributes>pausing
 --
@@ -99,10 +99,10 @@ valign=top
   <element>
     <id>UMLState</id>
     <coordinates>
-      <x>1200</x>
-      <y>608</y>
-      <w>272</w>
-      <h>136</h>
+      <x>1375</x>
+      <y>583</y>
+      <w>374</w>
+      <h>176</h>
     </coordinates>
     <panel_attributes>waiting_cfm
 --
@@ -120,10 +120,10 @@ valign=top
   <element>
     <id>UMLState</id>
     <coordinates>
-      <x>1184</x>
-      <y>256</y>
-      <w>224</w>
-      <h>88</h>
+      <x>1353</x>
+      <y>99</y>
+      <w>308</w>
+      <h>121</h>
     </coordinates>
     <panel_attributes>fault
 --
@@ -137,10 +137,10 @@ valign=top
   <element>
     <id>UMLSpecialState</id>
     <coordinates>
-      <x>792</x>
-      <y>224</y>
-      <w>16</w>
-      <h>16</h>
+      <x>814</x>
+      <y>55</y>
+      <w>22</w>
+      <h>22</h>
     </coordinates>
     <panel_attributes>type=initial</panel_attributes>
     <additional_attributes/>
@@ -148,10 +148,10 @@ valign=top
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>800</x>
-      <y>224</y>
-      <w>56</w>
-      <h>48</h>
+      <x>825</x>
+      <y>55</y>
+      <w>77</w>
+      <h>66</h>
     </coordinates>
     <panel_attributes>lt=-&gt;&gt;&gt;</panel_attributes>
     <additional_attributes>10.0;10.0;50.0;10.0;50.0;40.0</additional_attributes>
@@ -159,10 +159,10 @@ valign=top
   <element>
     <id>UMLSpecialState</id>
     <coordinates>
-      <x>328</x>
-      <y>576</y>
-      <w>16</w>
-      <h>16</h>
+      <x>792</x>
+      <y>407</y>
+      <w>22</w>
+      <h>22</h>
     </coordinates>
     <panel_attributes>type=initial</panel_attributes>
     <additional_attributes/>
@@ -170,10 +170,10 @@ valign=top
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>336</x>
-      <y>576</y>
-      <w>56</w>
-      <h>48</h>
+      <x>803</x>
+      <y>407</y>
+      <w>77</w>
+      <h>66</h>
     </coordinates>
     <panel_attributes>lt=-&gt;&gt;&gt;</panel_attributes>
     <additional_attributes>10.0;10.0;50.0;10.0;50.0;40.0</additional_attributes>
@@ -181,10 +181,10 @@ valign=top
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>800</x>
-      <y>336</y>
-      <w>24</w>
-      <h>128</h>
+      <x>825</x>
+      <y>209</y>
+      <w>33</w>
+      <h>176</h>
     </coordinates>
     <panel_attributes>lt=-&gt;&gt;&gt;</panel_attributes>
     <additional_attributes>10.0;10.0;10.0;140.0</additional_attributes>
@@ -192,10 +192,10 @@ valign=top
   <element>
     <id>Text</id>
     <coordinates>
-      <x>624</x>
-      <y>376</y>
-      <w>200</w>
-      <h>32</h>
+      <x>583</x>
+      <y>264</y>
+      <w>275</w>
+      <h>44</h>
     </coordinates>
     <panel_attributes>DemoStartReq
 / SendCfm(DemoStartCfm(SUCCESS), req)
@@ -205,10 +205,10 @@ style=wordwrap</panel_attributes>
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>928</x>
-      <y>336</y>
-      <w>24</w>
-      <h>128</h>
+      <x>1001</x>
+      <y>209</y>
+      <w>33</w>
+      <h>176</h>
     </coordinates>
     <panel_attributes>lt=-&gt;</panel_attributes>
     <additional_attributes>10.0;140.0;10.0;10.0</additional_attributes>
@@ -216,10 +216,10 @@ style=wordwrap</panel_attributes>
   <element>
     <id>Text</id>
     <coordinates>
-      <x>944</x>
-      <y>376</y>
-      <w>192</w>
-      <h>32</h>
+      <x>1023</x>
+      <y>264</y>
+      <w>264</w>
+      <h>44</h>
     </coordinates>
     <panel_attributes>DemoStopReq
 / SendCfm(DemoStopCfm(SUCCESS), req)
@@ -229,21 +229,21 @@ style=wordwrap</panel_attributes>
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>400</x>
-      <y>552</y>
-      <w>952</w>
-      <h>72</h>
+      <x>1100</x>
+      <y>484</y>
+      <w>484</w>
+      <h>121</h>
     </coordinates>
     <panel_attributes>lt=-&gt;&gt;&gt;</panel_attributes>
-    <additional_attributes>10.0;70.0;10.0;10.0;1170.0;10.0;1170.0;70.0</additional_attributes>
+    <additional_attributes>10.0;10.0;420.0;10.0;420.0;90.0</additional_attributes>
   </element>
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>520</x>
-      <y>672</y>
-      <w>232</w>
-      <h>24</h>
+      <x>440</x>
+      <y>660</y>
+      <w>319</w>
+      <h>33</h>
     </coordinates>
     <panel_attributes>lt=-&gt;&gt;&gt;</panel_attributes>
     <additional_attributes>10.0;10.0;270.0;10.0</additional_attributes>
@@ -251,10 +251,10 @@ style=wordwrap</panel_attributes>
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>1000</x>
-      <y>672</y>
-      <w>216</w>
-      <h>24</h>
+      <x>1100</x>
+      <y>660</y>
+      <w>297</w>
+      <h>33</h>
     </coordinates>
     <panel_attributes>lt=-&gt;&gt;&gt;</panel_attributes>
     <additional_attributes>10.0;10.0;250.0;10.0</additional_attributes>
@@ -262,21 +262,21 @@ style=wordwrap</panel_attributes>
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>400</x>
-      <y>720</y>
-      <w>952</w>
-      <h>96</h>
+      <x>264</x>
+      <y>737</y>
+      <w>1320</w>
+      <h>110</h>
     </coordinates>
     <panel_attributes>lt=-&gt;&gt;&gt;</panel_attributes>
-    <additional_attributes>1170.0;30.0;1170.0;100.0;10.0;100.0;10.0;10.0</additional_attributes>
+    <additional_attributes>1180.0;20.0;1180.0;80.0;10.0;80.0;10.0;10.0</additional_attributes>
   </element>
   <element>
     <id>Relation</id>
     <coordinates>
-      <x>1288</x>
-      <y>336</y>
-      <w>24</w>
-      <h>128</h>
+      <x>1496</x>
+      <y>209</y>
+      <w>33</w>
+      <h>176</h>
     </coordinates>
     <panel_attributes>lt=-&gt;&gt;&gt;</panel_attributes>
     <additional_attributes>10.0;140.0;10.0;10.0</additional_attributes>
@@ -284,10 +284,10 @@ style=wordwrap</panel_attributes>
   <element>
     <id>Text</id>
     <coordinates>
-      <x>1304</x>
-      <y>384</y>
-      <w>48</w>
-      <h>24</h>
+      <x>1518</x>
+      <y>275</y>
+      <w>66</w>
+      <h>33</h>
     </coordinates>
     <panel_attributes>Failed
 style=wordwrap</panel_attributes>
@@ -296,10 +296,10 @@ style=wordwrap</panel_attributes>
   <element>
     <id>Text</id>
     <coordinates>
-      <x>776</x>
-      <y>536</y>
-      <w>224</w>
-      <h>24</h>
+      <x>1177</x>
+      <y>462</y>
+      <w>154</w>
+      <h>33</h>
     </coordinates>
     <panel_attributes>Kickoff / SetPingLed()
 style=wordwrap</panel_attributes>
@@ -308,10 +308,10 @@ style=wordwrap</panel_attributes>
   <element>
     <id>Text</id>
     <coordinates>
-      <x>1056</x>
-      <y>656</y>
-      <w>96</w>
-      <h>32</h>
+      <x>1177</x>
+      <y>638</y>
+      <w>132</w>
+      <h>44</h>
     </coordinates>
     <panel_attributes>PingPauseTimer
 style=wordwrap</panel_attributes>
@@ -320,10 +320,10 @@ style=wordwrap</panel_attributes>
   <element>
     <id>Text</id>
     <coordinates>
-      <x>824</x>
-      <y>776</y>
-      <w>104</w>
-      <h>32</h>
+      <x>902</x>
+      <y>792</y>
+      <w>77</w>
+      <h>33</h>
     </coordinates>
     <panel_attributes>Done
 style=wordwrap</panel_attributes>
@@ -332,13 +332,52 @@ style=wordwrap</panel_attributes>
   <element>
     <id>Text</id>
     <coordinates>
-      <x>536</x>
-      <y>648</y>
-      <w>184</w>
-      <h>40</h>
+      <x>462</x>
+      <y>627</y>
+      <w>253</w>
+      <h>55</h>
     </coordinates>
     <panel_attributes>DemoPingReq
 / SendCfm(DemoPingCfm(SUCCESS), req)
+style=wordwrap</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>UMLState</id>
+    <coordinates>
+      <x>737</x>
+      <y>451</y>
+      <w>374</w>
+      <h>77</h>
+    </coordinates>
+    <panel_attributes>started_init
+--
+entry/ if (kickoff_ping_) Raise(Kickoff) else Raise(Wait)
+
+valign=top
+</panel_attributes>
+    <additional_attributes/>
+  </element>
+  <element>
+    <id>Relation</id>
+    <coordinates>
+      <x>264</x>
+      <y>484</y>
+      <w>495</w>
+      <h>121</h>
+    </coordinates>
+    <panel_attributes>lt=-&gt;&gt;&gt;</panel_attributes>
+    <additional_attributes>430.0;10.0;10.0;10.0;10.0;90.0</additional_attributes>
+  </element>
+  <element>
+    <id>Text</id>
+    <coordinates>
+      <x>627</x>
+      <y>462</y>
+      <w>66</w>
+      <h>33</h>
+    </coordinates>
+    <panel_attributes>Wait
 style=wordwrap</panel_attributes>
     <additional_attributes/>
   </element>
